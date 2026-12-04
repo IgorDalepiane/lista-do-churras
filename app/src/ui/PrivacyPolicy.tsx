@@ -1,9 +1,10 @@
+import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { privacy } from './copy';
 import { ScreenHeader } from './kit';
 import { C } from './theme';
 
-export function PrivacyPolicy({ onBack }: { onBack?: () => void }) {
+export function PrivacyPolicy({ onBack, footer }: { onBack?: () => void; footer?: ReactNode }) {
   return (
     <View style={styles.root}>
       {onBack ? <ScreenHeader title={privacy.title} onBack={onBack} /> : null}
@@ -16,6 +17,7 @@ export function PrivacyPolicy({ onBack }: { onBack?: () => void }) {
             <Text style={styles.body}>{s.body}</Text>
           </View>
         ))}
+        {footer}
       </ScrollView>
     </View>
   );

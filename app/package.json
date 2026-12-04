@@ -42,7 +42,8 @@
     "web": "expo start --web",
     "export:web": "expo export --platform web && bun scripts/build-seo.ts dist",
     "eas:update": "bash scripts/eas-update.sh",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:web": "bun scripts/check-seo.ts dist"
   },
   "private": true
 }
