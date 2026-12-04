@@ -3,9 +3,6 @@ import { adsCopy, listaCopy } from '../ui/copy';
 import { PressScale } from '../ui/kit';
 import { C } from '../ui/theme';
 
-export const SLOT_MIN = 100;
-export const LOAD_MS = 8000;
-
 export type PayProps = {
   adsRemoved: boolean;
   priceLabel: string;
