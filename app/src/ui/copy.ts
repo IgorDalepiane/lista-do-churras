@@ -158,6 +158,10 @@ export const privacy = {
       body: `Na versão grátis, o Google AdMob pode mostrar:\n${bullets(Object.values(ADS))}\n${ADS_FIXED.join(' ')} O Google pode tratar dados do anúncio conforme a política dele. O formulário de consentimento ou o pedido do sistema aparece quando a lei ou o sistema pede.`,
     },
     {
+      heading: 'Avaliação na loja',
+      body: 'Depois que o app ajudou, por exemplo ao salvar ou compartilhar uma lista, ele pode pedir uma avaliação pela própria Google Play, no máximo três vezes e com meses de intervalo. A Google mostra o pedido e guarda a nota; o app não vê o que você escreveu.',
+    },
+    {
       heading: 'Compra na loja',
       body: 'Lista do Churras sem anúncio é uma compra única na Google Play ou na App Store, ligada à conta dessa loja. Não passa de uma loja para a outra. A loja confirma o pagamento. Neste aparelho o app só guarda um recado local para não mostrar anúncio de novo. Se trocar de celular, use Restaurar compra. O app não cria conta.',
     },

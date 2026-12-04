@@ -6,6 +6,7 @@ import { Alert, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SECAO_LABEL } from '../domain/catalog';
 import { formatQty, groupItens, listaTexto } from '../domain/format';
 import { carneKg, findSaved, progresso, savedLines, type SavedId, type SavedLine } from '../domain/saved';
+import { reviewAfterSuccess } from '../review/askReview';
 import { nav, saved, useSaved } from '../store/stores';
 import { cta, savedCopy } from './copy';
 import { PressScale, ScreenHeader } from './kit';
@@ -52,7 +53,14 @@ export function SavedDetail({ screen }: { screen: { name: 'saved'; id: SavedId }
           <View key={g.secao} style={styles.section}>
             <Text style={styles.sectionTitle}>{SECAO_LABEL[g.secao]}</Text>
             {g.itens.map((l) => (
-              <CheckRow key={l.id} line={l} onPress={() => saved({ type: 'setComprado', id: c.id, item: l.id, comprado: !l.comprado })} />
+              <CheckRow
+                key={l.id}
+                line={l}
+                onPress={() => {
+                  saved({ type: 'setComprado', id: c.id, item: l.id, comprado: !l.comprado });
+                  if (!l.comprado && p.comprados + 1 === p.total) void reviewAfterSuccess();
+                }}
+              />
             ))}
           </View>
         ))}

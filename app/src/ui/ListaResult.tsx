@@ -9,6 +9,7 @@ import { findSaved, newSavedId, nomePadrao, type SavedId } from '../domain/saved
 import type { ChurrascoInput, ListaOk } from '../domain/types';
 import { AdSlot } from '../monetization/AdSlot';
 import { useMonetization } from '../monetization/MonetizationProvider';
+import { reviewAfterSuccess } from '../review/askReview';
 import { nav, saved, useSaved } from '../store/stores';
 import { cta, listaCopy, savedCopy } from './copy';
 import { CtaPressable, PressScale } from './kit';
@@ -42,6 +43,12 @@ export function ListaResult({ input, lista, onRestart }: { input: ChurrascoInput
     setSavedAs({ key, id: naming.id });
     setNaming(null);
     nav({ type: 'push', screen: { name: 'saved', id: naming.id } });
+    void reviewAfterSuccess();
+  }
+
+  async function share() {
+    const r = await Share.share({ message: listaTexto(doc) });
+    if (r.action === Share.sharedAction) void reviewAfterSuccess();
   }
 
   return (
@@ -86,7 +93,7 @@ export function ListaResult({ input, lista, onRestart }: { input: ChurrascoInput
       <View style={styles.row}>
         <PressScale
           haptic="selection"
-          onPress={() => void Share.share({ message: listaTexto(doc) })}
+          onPress={() => void share()}
           style={styles.secondary}
           accessibilityRole="button"
         >
