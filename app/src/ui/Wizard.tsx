@@ -15,7 +15,17 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { calcularLista, equalPercents, rebalancePercents } from '../domain/calculate';
-import { CUT_IDS, CUTS, HUNGER_LABEL, SECAO_LABEL, SIDE_IDS, SIDES, type CutId, type SideId } from '../domain/catalog';
+import {
+  CUT_GROUP_LABEL,
+  CUTS,
+  CUTS_BY_GROUP,
+  HUNGER_LABEL,
+  SECAO_LABEL,
+  SIDE_IDS,
+  SIDES,
+  type CutId,
+  type SideId,
+} from '../domain/catalog';
 import { formatQty, groupItens, listaTexto } from '../domain/format';
 import type { Hunger } from '../domain/types';
 import {
@@ -230,18 +240,23 @@ export function Wizard() {
           <Animated.View key={`${stepIndex}-${step}`} entering={stepEntering}>
             {step === 'cortes' && (
               <Screen title={titles.cortes}>
-                <Grid>
-                  {CUT_IDS.map((id, i) => (
-                    <SelectCard
-                      key={id}
-                      icon={<ItemIcon id={id} />}
-                      label={CUTS[id].nome}
-                      tint={TILE[i % TILE.length]}
-                      on={a.corteIds.includes(id)}
-                      onPress={() => toggleCut(id)}
-                    />
-                  ))}
-                </Grid>
+                {CUTS_BY_GROUP.map((g) => (
+                  <View key={g.grupo} style={styles.cutGroup}>
+                    <GroupLabel>{CUT_GROUP_LABEL[g.grupo]}</GroupLabel>
+                    <Grid>
+                      {g.ids.map((id, i) => (
+                        <SelectCard
+                          key={id}
+                          icon={<ItemIcon id={id} />}
+                          label={CUTS[id].nome}
+                          tint={TILE[i % TILE.length]}
+                          on={a.corteIds.includes(id)}
+                          onPress={() => toggleCut(id)}
+                        />
+                      ))}
+                    </Grid>
+                  </View>
+                ))}
               </Screen>
             )}
 
@@ -336,6 +351,11 @@ export function Wizard() {
                   label={beer.soda}
                   on={a.incluirRefrigerante}
                   onPress={() => edit((a) => ({ incluirRefrigerante: !a.incluirRefrigerante }))}
+                />
+                <Checkbox
+                  label={beer.juice}
+                  on={a.incluirSuco}
+                  onPress={() => edit((a) => ({ incluirSuco: !a.incluirSuco }))}
                 />
                 <Checkbox label={beer.water} on={a.incluirAgua} onPress={() => edit((a) => ({ incluirAgua: !a.incluirAgua }))} />
               </Screen>
@@ -528,6 +548,7 @@ function HungerRow({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
+  cutGroup: { marginBottom: 8 },
   top: {
     flexDirection: 'row',
     alignItems: 'center',

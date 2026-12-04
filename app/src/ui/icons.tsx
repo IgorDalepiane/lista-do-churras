@@ -10,6 +10,9 @@ const ICONS: Record<ItemId, ImageSourcePropType> = {
   contrafile: require('../../assets/items/contrafile.png'),
   costela: require('../../assets/items/costela.png'),
   cupim: require('../../assets/items/cupim.png'),
+  picanha_suina: require('../../assets/items/picanha_suina.png'),
+  costelinha_suina: require('../../assets/items/costelinha_suina.png'),
+  panceta: require('../../assets/items/panceta.png'),
   linguica: require('../../assets/items/linguica.png'),
   frango: require('../../assets/items/frango.png'),
   coracao: require('../../assets/items/coracao.png'),
@@ -22,8 +25,10 @@ const ICONS: Record<ItemId, ImageSourcePropType> = {
   copo: require('../../assets/items/copo.png'),
   prato: require('../../assets/items/prato.png'),
   carvao: require('../../assets/items/carvao.png'),
+  sal_grosso: require('../../assets/items/sal_grosso.png'),
   cerveja: require('../../assets/items/cerveja.png'),
   refrigerante: require('../../assets/items/refrigerante.png'),
+  suco: require('../../assets/items/suco.png'),
   agua: require('../../assets/items/agua.png'),
 };
 

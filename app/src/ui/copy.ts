@@ -60,6 +60,7 @@ export const beer = {
   no: 'Não, só o churrasco',
   extra: 'Também na lista',
   soda: 'Refrigerante',
+  juice: 'Suco',
   water: 'Água',
 };
 

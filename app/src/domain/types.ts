@@ -16,6 +16,7 @@ export type ChurrascoInput = {
   bebidaAlcoolica: boolean;
   quantosBebem: number;
   incluirRefrigerante: boolean;
+  incluirSuco: boolean;
   incluirAgua: boolean;
 };
 

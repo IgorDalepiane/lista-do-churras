@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { calcularLista, durationMul, equalPercents, rebalancePercents } from './calculate';
+import { calcularLista, durationMul, equalPercents, rebalancePercents, salGrossoKg } from './calculate';
 import type { ChurrascoInput } from './types';
 
 const base = (over: Partial<ChurrascoInput> = {}): ChurrascoInput => ({
@@ -17,6 +17,7 @@ const base = (over: Partial<ChurrascoInput> = {}): ChurrascoInput => ({
   bebidaAlcoolica: false,
   quantosBebem: 0,
   incluirRefrigerante: false,
+  incluirSuco: false,
   incluirAgua: false,
   ...over,
 });
@@ -208,4 +209,45 @@ test('pão de alho e queijo coalho: uma unidade por pessoa', () => {
   }
   assert.equal(lista.itens.find((i) => i.id === 'pao_de_alho')?.nome, 'Pão de alho');
   assert.equal(lista.itens.find((i) => i.id === 'queijo_coalho')?.nome, 'Queijo coalho');
+});
+
+test('sal grosso: 40 g por kg de carne, no mínimo meio quilo, em pacotes de 500 g', () => {
+  assert.equal(salGrossoKg(2), 0.5);
+  assert.equal(salGrossoKg(12.5), 0.5);
+  assert.equal(salGrossoKg(15), 1);
+  assert.equal(salGrossoKg(30), 1.5);
+});
+
+test('toda lista leva carvão e sal grosso em Fogo e sal', () => {
+  const lista = calcularLista(base({ homens: 30 }));
+  assert.equal(lista.ok, true);
+  if (!lista.ok) return;
+  const basico = lista.itens.filter((i) => i.secao === 'basico').map((i) => i.id);
+  assert.deepEqual(basico, ['carvao', 'sal_grosso']);
+  assert.equal(lista.itens.find((i) => i.id === 'sal_grosso')?.quantidade, salGrossoKg(lista.carneKg));
+});
+
+test('suco divide com o refrigerante o volume de quem não bebe, sem somar', () => {
+  const soda = calcularLista(base({ homens: 10, incluirRefrigerante: true }));
+  const both = calcularLista(base({ homens: 10, incluirRefrigerante: true, incluirSuco: true }));
+  const juice = calcularLista(base({ homens: 10, incluirSuco: true }));
+  assert.ok(soda.ok && both.ok && juice.ok);
+  if (!soda.ok || !both.ok || !juice.ok) return;
+  const q = (l: typeof soda, id: string) => l.itens.find((i) => i.id === id)?.quantidade;
+  assert.equal(q(soda, 'refrigerante'), 6);
+  assert.equal(q(both, 'refrigerante'), 3);
+  assert.equal(q(both, 'suco'), 3);
+  assert.equal(q(juice, 'suco'), 6);
+  assert.equal(q(juice, 'refrigerante'), undefined);
+});
+
+test('cortes de porco entram na carne em kg', () => {
+  const lista = calcularLista(
+    base({ corteIds: ['picanha_suina', 'costelinha_suina', 'panceta'], percentuais: { picanha_suina: 40, costelinha_suina: 30, panceta: 30 } }),
+  );
+  assert.equal(lista.ok, true);
+  if (!lista.ok) return;
+  const porco = lista.itens.filter((i) => i.secao === 'carne');
+  assert.deepEqual(porco.map((i) => i.nome), ['Picanha suína', 'Costelinha de porco', 'Panceta']);
+  assert.ok(porco.every((i) => i.unidade === 'kg'));
 });

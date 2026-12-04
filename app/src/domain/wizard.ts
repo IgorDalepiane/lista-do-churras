@@ -50,6 +50,7 @@ export const INITIAL_WIZARD: WizardState = {
     bebidaAlcoolica: null,
     quantosBebem: 0,
     incluirRefrigerante: true,
+    incluirSuco: false,
     incluirAgua: false,
   },
 };
@@ -131,7 +132,7 @@ export function parseSavedWizard(raw: string | null): WizardState {
 }
 
 /** Fields added after a saved churrasco was written get a default here, by name. */
-const LATER_INPUT_FIELDS: Partial<WizardAnswers> = {};
+const LATER_INPUT_FIELDS: Partial<WizardAnswers> = { incluirSuco: false };
 
 /**
  * A saved churrasco's stored input. Unlike wizard answers it must be complete: a missing or
@@ -175,6 +176,7 @@ const FIELD_PARSERS: { [K in keyof WizardAnswers]: (raw: unknown) => WizardAnswe
   bebidaAlcoolica: (v) => (v === true || v === false || v === null ? v : undefined),
   quantosBebem: (v) => intIn(v, 0, 999),
   incluirRefrigerante: (v) => (typeof v === 'boolean' ? v : undefined),
+  incluirSuco: (v) => (typeof v === 'boolean' ? v : undefined),
   incluirAgua: (v) => (typeof v === 'boolean' ? v : undefined),
 };
 

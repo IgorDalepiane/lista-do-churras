@@ -1,4 +1,4 @@
-import { BASE_G, HUNGER_MUL, ITEMS, type ItemId, type SideId } from './catalog';
+import { BASE_G, HUNGER_MUL, ITEMS, SAL_GROSSO, SEM_ALCOOL_L_POR_PESSOA, type ItemId, type SideId } from './catalog';
 import type { ChurrascoInput, Hunger, Lista, ListaItem } from './types';
 
 export function linha(id: ItemId, quantidade: number): ListaItem {
@@ -83,9 +83,23 @@ function beerL(drinkers: number, hours: number): number {
   return roundKg(Math.max(1, 0.5 * h * drinkers));
 }
 
-function sodaL(nonDrinkers: number, hours: number): number {
-  if (nonDrinkers <= 0) return 0;
-  return roundKg(0.6 * nonDrinkers * durationMul(hours));
+export function salGrossoKg(carneKg: number): number {
+  const kg = (carneKg * SAL_GROSSO.gPorKgCarne) / 1000;
+  const pacotes = Math.ceil(kg / SAL_GROSSO.pacoteKg - 1e-9);
+  return Math.max(SAL_GROSSO.minimoKg, pacotes * SAL_GROSSO.pacoteKg);
+}
+
+type SoftDrink = 'refrigerante' | 'suco';
+
+/** Picking juice next to soda divides the non-drinkers' volume instead of adding to it. */
+export function semAlcool(
+  nonDrinkers: number,
+  hours: number,
+  picked: readonly SoftDrink[],
+): { id: SoftDrink; litros: number }[] {
+  if (nonDrinkers <= 0 || picked.length === 0) return [];
+  const total = SEM_ALCOOL_L_POR_PESSOA * nonDrinkers * durationMul(hours);
+  return picked.map((id) => ({ id, litros: roundKg(total / picked.length) }));
 }
 
 function waterL(people: number, hours: number): number {
@@ -146,15 +160,18 @@ export function calcularLista(input: ChurrascoInput): Lista {
     itens.push(linha(id, sideQty(id, people)));
   }
   itens.push(linha('carvao', charcoalKg(carneKg, input.horas, input.homens + input.mulheres)));
+  itens.push(linha('sal_grosso', salGrossoKg(carneKg)));
   if (input.bebidaAlcoolica) {
     itens.push(linha('cerveja', beerL(input.quantosBebem, input.horas)));
   }
 
   const drinkers = input.bebidaAlcoolica ? input.quantosBebem : 0;
   const nonDrinkers = people - drinkers;
-  if (input.incluirRefrigerante) {
-    const quantidade = sodaL(nonDrinkers, input.horas);
-    if (quantidade > 0) itens.push(linha('refrigerante', quantidade));
+  const softDrinks: SoftDrink[] = [];
+  if (input.incluirRefrigerante) softDrinks.push('refrigerante');
+  if (input.incluirSuco) softDrinks.push('suco');
+  for (const d of semAlcool(nonDrinkers, input.horas, softDrinks)) {
+    if (d.litros > 0) itens.push(linha(d.id, d.litros));
   }
   if (input.incluirAgua) {
     const quantidade = waterL(people, input.horas);
