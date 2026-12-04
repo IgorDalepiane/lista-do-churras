@@ -3,6 +3,7 @@
 export const STORAGE = {
   wizard_progress: 'As respostas da calculadora (gente, fome, horas, cortes, bebida), para a conta voltar se o app fechar.',
   ads_removed: 'Um recado de que a compra sem anúncio foi feita.',
+  nav_state: 'A última tela aberta, para o app voltar nela.',
 } as const;
 
 export type StorageKey = keyof typeof STORAGE;

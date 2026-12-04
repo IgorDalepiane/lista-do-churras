@@ -1,49 +1,33 @@
-import * as Clipboard from 'expo-clipboard';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  BackHandler,
-  Keyboard,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { useEffect, useMemo, useRef } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { calcularLista, equalPercents, rebalancePercents } from '../domain/calculate';
 import {
   CUT_GROUP_LABEL,
   CUTS,
   CUTS_BY_GROUP,
   HUNGER_LABEL,
-  SECAO_LABEL,
   SIDE_IDS,
   SIDES,
   type CutId,
   type SideId,
 } from '../domain/catalog';
-import { formatQty, groupItens, listaTexto } from '../domain/format';
+import { formatQty } from '../domain/format';
 import type { Hunger } from '../domain/types';
 import {
   canAdvance,
   INITIAL_WIZARD,
-  parseSavedWizard,
   reconcile,
-  serializeWizard,
   stepBack,
   stepForward,
   stepsFor,
   toChurrascoInput,
   type WizardAnswers,
 } from '../domain/wizard';
-import { AdSlot } from '../monetization/AdSlot';
 import { beforeList } from '../monetization/interstitial';
 import { useMonetization } from '../monetization/MonetizationProvider';
-import { beer, cta, hours, listaCopy, people as peopleCopy, restartCopy, split, STEP_NAME, titles } from './copy';
+import { beer, cta, hours, people as peopleCopy, restartCopy, split, STEP_NAME, titles } from './copy';
 import { ItemIcon, PeopleIcon } from './icons';
 import {
   Checkbox,
@@ -57,18 +41,16 @@ import {
   Segmented,
   SelectCard,
 } from './kit';
-import { ListaRow } from './ListaRow';
+import { ListaResult } from './ListaResult';
 import {
   easeOut,
   enterAppear,
-  enterHero,
   enterStepBack,
   enterStepForward,
   stepMs,
   useReduceMotion,
 } from './motion';
-import { PrivacyPolicy } from './PrivacyPolicy';
-import { kvSlot } from '../store/device';
+import { updateWizard, useWizard } from '../store/stores';
 import { C, TILE } from './theme';
 
 const HUNGER_OPTS = (['pouco', 'medio', 'muito'] as Hunger[]).map((id) => ({
@@ -84,19 +66,11 @@ const HOUR_PRESETS = [
   { h: 12, tag: 'Virada' },
 ];
 
-const wizardSlot = kvSlot('wizard_progress', { parse: parseSavedWizard, serialize: serializeWizard });
-
 export function Wizard() {
-  const [wizard, setWizard] = useState(wizardSlot.load);
-  useEffect(() => wizardSlot.save(wizard), [wizard]);
-  const { answers: a, step } = wizard;
-  const [copied, setCopied] = useState(false);
-  const [showPrivacy, setShowPrivacy] = useState(false);
-  const [direction, setDirection] = useState<'forward' | 'back'>('forward');
+  const { answers: a, step } = useWizard();
   const scrollRef = useRef<ScrollView>(null);
   const reduceMotion = useReduceMotion();
   const monetization = useMonetization();
-  const copySticky = monetization.adsRemoved;
 
   const peopleCount = a.homens + a.mulheres + a.criancas;
   const adults = a.homens + a.mulheres;
@@ -104,6 +78,12 @@ export function Wizard() {
   const steps = stepsFor(a);
   const stepIndex = steps.indexOf(step);
   const progress = (stepIndex + 1) / steps.length;
+  // Back can come from the shell's hardware handler, so the slide direction follows the step index.
+  const lastIndex = useRef(stepIndex);
+  const direction = stepIndex < lastIndex.current ? 'back' : 'forward';
+  useEffect(() => {
+    lastIndex.current = stepIndex;
+  }, [stepIndex]);
   const stepEntering = reduceMotion ? undefined : direction === 'forward' ? enterStepForward : enterStepBack;
 
   const lista = useMemo(() => calcularLista(toChurrascoInput(a)), [a]);
@@ -113,7 +93,7 @@ export function Wizard() {
   }, [step]);
 
   const edit = (patch: Partial<WizardAnswers> | ((a: WizardAnswers) => Partial<WizardAnswers>)) =>
-    setWizard((w) => ({
+    updateWizard((w) => ({
       ...w,
       answers: reconcile({ ...w.answers, ...(typeof patch === 'function' ? patch(w.answers) : patch) }),
     }));
@@ -139,10 +119,7 @@ export function Wizard() {
 
   function next() {
     if (!canContinue()) return;
-    const advance = () => {
-      setDirection('forward');
-      setWizard(stepForward);
-    };
+    const advance = () => updateWizard(stepForward);
     if (steps[stepIndex + 1] === 'lista') void beforeList(monetization.adsRemoved).then(advance);
     else advance();
   }
@@ -153,43 +130,12 @@ export function Wizard() {
       {
         text: restartCopy.confirm,
         style: 'destructive',
-        onPress: () => {
-          setDirection('back');
-          setWizard(INITIAL_WIZARD);
-        },
+        onPress: () => updateWizard(() => INITIAL_WIZARD),
       },
     ]);
   }
 
-  const back = useCallback(() => {
-    if (showPrivacy) {
-      setShowPrivacy(false);
-      return;
-    }
-    setDirection('back');
-    setWizard(stepBack);
-  }, [showPrivacy]);
-
-  useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (Keyboard.isVisible()) {
-        Keyboard.dismiss();
-        return true;
-      }
-      if (showPrivacy || stepIndex > 0) {
-        back();
-        return true;
-      }
-      return false;
-    });
-    return () => sub.remove();
-  }, [back, showPrivacy, stepIndex]);
-
-  async function copyLista() {
-    await Clipboard.setStringAsync(listaTexto(lista));
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
+  const back = () => updateWizard(stepBack);
 
   function ctaLabel(): string {
     if (step === 'acompanhamentos' && a.acompanhamentoIds.length === 0) return cta.skipMesa;
@@ -197,18 +143,8 @@ export function Wizard() {
     return cta.continue;
   }
 
-  if (showPrivacy) {
-    return <PrivacyPolicy onBack={() => setShowPrivacy(false)} />;
-  }
-
-  const restartLink = (
-    <PressScale haptic="selection" onPress={restart} style={styles.ghostLink} accessibilityRole="button">
-      <Text style={styles.link}>{cta.startOver}</Text>
-    </PressScale>
-  );
-
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <View style={styles.root}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.top}>
           <PressScale
@@ -233,7 +169,7 @@ export function Wizard() {
 
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={[styles.scroll, step === 'lista' && !copySticky && styles.scrollLista]}
+          contentContainerStyle={[styles.scroll, step === 'lista' && styles.scrollLista]}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
@@ -414,80 +350,25 @@ export function Wizard() {
 
             {step === 'lista' && (
               <Screen title={titles.lista}>
-                {!lista.ok ? (
-                  <Text style={styles.warn}>{lista.motivo}</Text>
+                {lista.ok ? (
+                  <ListaResult input={toChurrascoInput(a)} lista={lista} onRestart={restart} />
                 ) : (
-                  <>
-                    <Animated.View entering={reduceMotion ? undefined : enterHero} style={styles.heroCard}>
-                      <Text style={styles.heroKicker}>{listaCopy.heroKicker}</Text>
-                      <Text style={styles.hero}>{formatQty(lista.carneKg, 'kg')}</Text>
-                      <Text style={styles.heroSub}>{listaCopy.ofMeat}</Text>
-                      <Text style={styles.heroMeta}>{listaCopy.meta(peopleCount, a.horas)}</Text>
-                    </Animated.View>
-
-                    {groupItens(lista.itens).map((g) => (
-                      <View key={g.secao} style={styles.section}>
-                        <Text style={styles.sectionTitle}>{SECAO_LABEL[g.secao]}</Text>
-                        {g.itens.map((item) => (
-                          <ListaRow key={item.id} item={item} />
-                        ))}
-                      </View>
-                    ))}
-                  </>
+                  <Text style={styles.warn}>{lista.motivo}</Text>
                 )}
-                {!copySticky ? (
-                  <>
-                    <AdSlot
-                      adsRemoved={monetization.adsRemoved}
-                      priceLabel={monetization.priceLabel}
-                      busy={monetization.busy}
-                      onRemoveAds={() => void monetization.removeAds()}
-                      onRestore={() => void monetization.restore()}
-                      onPrivacy={() => setShowPrivacy(true)}
-                    />
-                    <CtaPressable
-                      enabled={canContinue()}
-                      success={copied}
-                      haptic="success"
-                      onPress={copyLista}
-                      style={[styles.cta, styles.listaCopy]}
-                      accessibilityRole="button"
-                    >
-                      <Text style={styles.ctaTxt}>{copied ? cta.copied : cta.copy}</Text>
-                    </CtaPressable>
-                    {restartLink}
-                  </>
-                ) : null}
               </Screen>
             )}
           </Animated.View>
         </ScrollView>
 
-        {step !== 'lista' || copySticky ? (
+        {step !== 'lista' ? (
           <View style={styles.footer}>
-            {step === 'lista' ? (
-              <>
-                <CtaPressable
-                  enabled={canContinue()}
-                  success={copied}
-                  haptic="success"
-                  onPress={copyLista}
-                  style={styles.cta}
-                  accessibilityRole="button"
-                >
-                  <Text style={styles.ctaTxt}>{copied ? cta.copied : cta.copy}</Text>
-                </CtaPressable>
-                {restartLink}
-              </>
-            ) : (
-              <CtaPressable enabled={canContinue()} haptic="selection" onPress={next} style={styles.cta}>
-                <Text style={styles.ctaTxt}>{ctaLabel()}</Text>
-              </CtaPressable>
-            )}
+            <CtaPressable enabled={canContinue()} haptic="selection" onPress={next} style={styles.cta}>
+              <Text style={styles.ctaTxt}>{ctaLabel()}</Text>
+            </CtaPressable>
           </View>
         ) : null}
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -656,28 +537,8 @@ const styles = StyleSheet.create({
   roundBtnTxt: { color: C.card, fontSize: 22, fontWeight: '600' },
   ghostLink: { paddingVertical: 12 },
   link: { color: C.accent, fontWeight: '700', textAlign: 'center' },
-  heroCard: {
-    backgroundColor: C.ink,
-    borderRadius: 24,
-    padding: 22,
-    marginBottom: 8,
-  },
-  heroKicker: { color: '#E7E1D8', fontWeight: '700', fontSize: 12, letterSpacing: 1, textTransform: 'uppercase' },
-  hero: { color: C.card, fontSize: 40, fontWeight: '800', marginTop: 6, letterSpacing: -1 },
-  heroSub: { color: '#C9C3BB', fontSize: 16, marginTop: 2 },
-  heroMeta: { color: '#E7E1D8', marginTop: 14, fontWeight: '600' },
-  section: { marginTop: 18 },
-  sectionTitle: {
-    color: C.muted,
-    fontWeight: '800',
-    fontSize: 12,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    marginBottom: 8,
-  },
   warn: { color: C.accent, fontSize: 16 },
   footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8 },
-  listaCopy: { marginTop: 28 },
   cta: {
     backgroundColor: C.ink,
     borderRadius: 999,
