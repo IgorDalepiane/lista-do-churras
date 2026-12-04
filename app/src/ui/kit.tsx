@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { type ReactNode, useEffect } from 'react';
 import { Pressable, type PressableProps, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, {
@@ -294,7 +295,39 @@ export function Counter({
   );
 }
 
+/** Header of a pushed screen: back arrow, title, optional trailing action. */
+export function ScreenHeader({ title, onBack, right }: { title: string; onBack: () => void; right?: ReactNode }) {
+  return (
+    <View style={styles.header}>
+      <PressScale
+        style={styles.headerBack}
+        onPress={onBack}
+        haptic="selection"
+        accessibilityRole="button"
+        accessibilityLabel="Voltar"
+        hitSlop={8}
+      >
+        <Ionicons name="arrow-back" size={22} color={C.ink} />
+      </PressScale>
+      <Text style={styles.headerTitle} numberOfLines={1}>
+        {title}
+      </Text>
+      {right}
+    </View>
+  );
+}
+
 export const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 8 },
+  headerBack: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: C.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  headerTitle: { flex: 1, color: C.ink, fontSize: 18, fontWeight: '800' },
   title: { color: C.ink, fontSize: 30, fontWeight: '800', letterSpacing: -0.7, marginTop: 8 },
   titleAlone: { marginBottom: 22 },
   sub: { color: C.muted, fontSize: 16, marginTop: 8, marginBottom: 22, lineHeight: 22 },

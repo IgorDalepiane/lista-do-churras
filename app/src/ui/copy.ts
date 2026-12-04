@@ -35,6 +35,12 @@ export const cta = {
   startOver: 'Começar de novo',
 };
 
+export const tabsCopy = {
+  calculadora: 'Calculadora',
+  churrascos: 'Churrascos',
+  conteudo: 'Conteúdo',
+} as const;
+
 export const restartCopy = {
   title: 'Começar de novo?',
   body: 'As respostas deste churrasco serão apagadas.',

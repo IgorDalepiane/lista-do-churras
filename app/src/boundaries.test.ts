@@ -36,3 +36,8 @@ test('domain, content and privacy stay runnable outside React Native', () => {
     'src/domain, src/content and src/privacy run under bun (scripts/build-seo.ts) and on the web policy page; move native code to src/ui or src/store',
   );
 });
+
+test('only the app shell listens to the Android back button', () => {
+  const offenders = sources(SRC).filter((s) => s.file !== join('ui', 'AppShell.tsx') && s.text.includes('BackHandler.addEventListener'));
+  assert.deepEqual(offenders.map((s) => s.file), [], 'add a case to backOutcome in src/nav/nav.ts instead of a new BackHandler');
+});
