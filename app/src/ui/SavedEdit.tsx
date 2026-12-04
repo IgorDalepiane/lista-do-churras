@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { formatNum, formatQty, parseQuantidade } from '../domain/format';
 import { findSaved, savedLines, type SavedId, type SavedLine } from '../domain/saved';
@@ -26,7 +26,7 @@ export function SavedEdit({ screen }: { screen: { name: 'savedEdit'; id: SavedId
         <Text style={styles.hint}>{savedCopy.editHint}</Text>
         {savedLines(c).map((l) => (
           <QtyRow
-            key={`${l.id}:${l.quantidade}`}
+            key={l.id}
             line={l}
             onCommit={(quantidade) => saved({ type: 'setQuantidade', id, item: l.id, quantidade })}
           />
@@ -40,12 +40,17 @@ export function SavedEdit({ screen }: { screen: { name: 'savedEdit'; id: SavedId
 }
 
 function QtyRow({ line, onCommit }: { line: SavedLine; onCommit: (q: number) => void }) {
-  const [text, setText] = useState(formatNum(line.quantidade, line.unidade));
-  const commit = () => {
-    const q = parseQuantidade(text, line.unidade);
-    if (q === null || q === line.quantidade) setText(formatNum(line.quantidade, line.unidade));
-    else onCommit(q);
+  const { quantidade, unidade } = line;
+  const [text, setText] = useState(() => formatNum(quantidade, unidade));
+  useEffect(() => {
+    setText((t) => (parseQuantidade(t, unidade) === quantidade ? t : formatNum(quantidade, unidade)));
+  }, [quantidade, unidade]);
+  const change = (t: string) => {
+    setText(t);
+    const q = parseQuantidade(t, unidade);
+    if (q !== null && q !== quantidade) onCommit(q);
   };
+  const restore = () => setText(formatNum(quantidade, unidade));
   return (
     <View style={styles.row}>
       <ItemIcon id={line.id} size={26} />
@@ -59,9 +64,9 @@ function QtyRow({ line, onCommit }: { line: SavedLine; onCommit: (q: number) => 
       </View>
       <TextInput
         value={text}
-        onChangeText={setText}
-        onBlur={commit}
-        onSubmitEditing={commit}
+        onChangeText={change}
+        onBlur={restore}
+        onSubmitEditing={restore}
         keyboardType={line.unidade === 'un' ? 'number-pad' : 'decimal-pad'}
         selectTextOnFocus
         style={styles.input}
