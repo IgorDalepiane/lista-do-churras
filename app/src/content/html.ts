@@ -29,9 +29,16 @@ export type SiteFile = { readonly file: string; readonly body: string };
 export function siteFiles(articles: readonly Article[]): SiteFile[] {
   const problems = contentProblems(articles);
   if (problems.length) throw new Error(`content rules:\n${problems.join('\n')}`);
+  const pages = [
+    { url: paths.indice, body: indexHtml(articles) },
+    ...articles.map((a) => ({ url: paths.artigo(a.slug), body: articleHtml(a, articles) })),
+  ];
   const files: SiteFile[] = [
-    { file: paths.file(paths.indice), body: indexHtml(articles) },
-    ...articles.map((a) => ({ file: paths.file(paths.artigo(a.slug)), body: articleHtml(a, articles) })),
+    ...pages.flatMap((p) => [
+      { file: paths.file(p.url), body: p.body },
+      // EAS Hosting answers /x from x.html; without it the no-slash URL serves another page.
+      { file: `${p.url.slice(1, -1)}.html`, body: p.body },
+    ]),
     { file: 'sitemap.xml', body: sitemapXml(articles) },
     { file: 'robots.txt', body: robotsTxt() },
   ];

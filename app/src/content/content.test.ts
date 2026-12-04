@@ -42,6 +42,15 @@ test('o build nunca escreve a política nem o app-ads.txt', () => {
   assert.ok(written.includes('artigos/index.html'));
 });
 
+test('cada página também responde sem a barra final', () => {
+  const byFile = new Map(files.map((f) => [f.file, f.body]));
+  const pages = [paths.indice, ...SLUGS.map((s) => paths.artigo(s))];
+  for (const p of pages) {
+    const flat = `${p.slice(1, -1)}.html`;
+    assert.equal(byFile.get(flat), byFile.get(paths.file(p)), flat);
+  }
+});
+
 test('o sitemap lista a raiz, o índice e cada artigo uma vez', () => {
   const sitemap = fileOf('/sitemap.xml');
   assert.equal(count(sitemap, new RegExp(`<loc>${SITE.origin}/</loc>`, 'g')), 1);
