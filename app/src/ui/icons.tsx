@@ -1,6 +1,8 @@
 import { Image, Text, type ImageSourcePropType } from 'react-native';
+import type { ItemId } from '../domain/catalog';
 
-const ITEMS: Record<string, ImageSourcePropType> = {
+// No fallback: a catalog item without art fails tsc here, and icons.test.ts rejects a copied PNG.
+const ICONS: Record<ItemId, ImageSourcePropType> = {
   picanha: require('../../assets/items/picanha.png'),
   alcatra: require('../../assets/items/alcatra.png'),
   maminha: require('../../assets/items/maminha.png'),
@@ -25,9 +27,8 @@ const ITEMS: Record<string, ImageSourcePropType> = {
   agua: require('../../assets/items/agua.png'),
 };
 
-export function ItemIcon({ id, size = 28 }: { id: string; size?: number }) {
-  const src = ITEMS[id] ?? ITEMS.picanha;
-  return <Image source={src} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />;
+export function ItemIcon({ id, size = 28 }: { id: ItemId; size?: number }) {
+  return <Image source={ICONS[id]} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />;
 }
 
 const PEOPLE_EMOJI = { h: '👨', m: '👩', c: '🧒' } as const;

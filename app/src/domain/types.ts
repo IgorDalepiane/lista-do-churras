@@ -1,30 +1,6 @@
+import type { CutId, ItemId, ListaSecao, SideId, Unit } from './catalog';
+
 export type Hunger = 'pouco' | 'medio' | 'muito';
-
-export type CutId =
-  | 'picanha'
-  | 'alcatra'
-  | 'maminha'
-  | 'fraldinha'
-  | 'contrafile'
-  | 'costela'
-  | 'cupim'
-  | 'linguica'
-  | 'frango'
-  | 'coracao';
-
-export type SideId =
-  | 'farofa'
-  | 'vinagrete'
-  | 'pao'
-  | 'pao_de_alho'
-  | 'queijo_coalho'
-  | 'gelo'
-  | 'copo'
-  | 'prato';
-
-export type Unit = 'kg' | 'L' | 'un';
-
-export type ListaSecao = 'carne' | 'acompanhamento' | 'carvao' | 'bebida';
 
 export type ChurrascoInput = {
   homens: number;
@@ -35,7 +11,7 @@ export type ChurrascoInput = {
   fomeCrianca: Hunger;
   horas: number;
   corteIds: CutId[];
-  percentuais: Record<string, number>;
+  percentuais: Partial<Record<CutId, number>>;
   acompanhamentoIds: SideId[];
   bebidaAlcoolica: boolean;
   quantosBebem: number;
@@ -43,19 +19,14 @@ export type ChurrascoInput = {
   incluirAgua: boolean;
 };
 
+/** A list line. nome, unidade and secao always come from ITEMS[id]; build one with `linha`. */
 export type ListaItem = {
-  id: string;
-  nome: string;
-  quantidade: number;
-  unidade: Unit;
-  secao: ListaSecao;
+  readonly id: ItemId;
+  readonly nome: string;
+  readonly quantidade: number;
+  readonly unidade: Unit;
+  readonly secao: ListaSecao;
 };
 
-export type Lista = {
-  ok: true;
-  carneKg: number;
-  itens: ListaItem[];
-} | {
-  ok: false;
-  motivo: string;
-};
+export type ListaOk = { readonly ok: true; readonly carneKg: number; readonly itens: readonly ListaItem[] };
+export type Lista = ListaOk | { readonly ok: false; readonly motivo: string };
