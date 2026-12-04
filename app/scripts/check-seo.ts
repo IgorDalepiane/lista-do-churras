@@ -11,6 +11,7 @@ const expect = (ok: boolean, problem: string) => ok || problems.push(problem);
 
 const root = read('index.html');
 expect(root !== null && root.includes('<div id="root">') && root.includes('/_expo/static/js/web/'), 'index.html is not the Expo privacy SPA');
+expect(root !== null && root.includes('<meta name="google-site-verification"'), 'index.html lost the Search Console tag from public/index.html');
 expect(read('app-ads.txt') === readFileSync(join(__dirname, '..', 'public', 'app-ads.txt'), 'utf8'), 'app-ads.txt differs from public/app-ads.txt');
 expect(existsSync(join(dist, SITE.ogImage)), `${SITE.ogImage} is missing`);
 

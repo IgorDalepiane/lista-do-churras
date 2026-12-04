@@ -37,9 +37,9 @@ export function mostra(lista: ListaOk, id: ItemId): string {
   return formatQty(qtd(lista, id), ITEMS[id].unidade);
 }
 
-export const kg = (PESSOAS_SEM_ARREDONDAMENTO: number): string => formatQty(PESSOAS_SEM_ARREDONDAMENTO, 'kg');
-export const litros = (PESSOAS_SEM_ARREDONDAMENTO: number): string => formatQty(PESSOAS_SEM_ARREDONDAMENTO, 'L');
-export const num = (PESSOAS_SEM_ARREDONDAMENTO: number): string => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(PESSOAS_SEM_ARREDONDAMENTO);
+export const kg = (n: number): string => formatQty(n, 'kg');
+export const litros = (n: number): string => formatQty(n, 'L');
+export const num = (n: number): string => new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(n);
 
 export function fome(h: Hunger): Pick<ChurrascoInput, 'fomeHomem' | 'fomeMulher' | 'fomeCrianca'> {
   return { fomeHomem: h, fomeMulher: h, fomeCrianca: h };
