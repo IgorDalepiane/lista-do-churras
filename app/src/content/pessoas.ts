@@ -114,7 +114,18 @@ export function paginaPessoas<S extends PessoasSlug>(slug: S): Guia & { readonly
         },
       ],
     },
-    { t: 'p', text: ['Veja também a conta para ', ...vizinhos(slug), '.'] },
+    {
+      t: 'p',
+      text: [
+        'Para entender a conta, veja ',
+        { link: 'quanto-de-carne-por-pessoa', text: 'quanto de carne por pessoa' },
+        ' e a ',
+        { link: 'lista-de-compras-churrasco', text: 'lista de compras do churrasco' },
+        '. Veja também a conta para ',
+        ...vizinhos(slug),
+        '.',
+      ],
+    },
     { t: 'cta' },
   ];
   return {

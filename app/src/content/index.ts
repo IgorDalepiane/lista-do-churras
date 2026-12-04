@@ -1,5 +1,20 @@
 import { inlineText, type Article, type Block } from './model';
 import { paginaPessoas } from './pessoas';
+import quantoDeCarnePorPessoa from './articles/quanto-de-carne-por-pessoa';
+import quantosKgDeCarneParaChurrasco from './articles/quantos-kg-de-carne-para-churrasco';
+import quantoDeCarvaoParaChurrasco from './articles/quanto-de-carvao-para-churrasco';
+import quantaCervejaERefrigerantePorPessoa from './articles/quanta-cerveja-e-refrigerante-por-pessoa';
+import quantoDeGeloParaChurrasco from './articles/quanto-de-gelo-para-churrasco';
+import quantoDeLinguicaPorPessoa from './articles/quanto-de-linguica-por-pessoa';
+import melhoresCortesParaChurrasco from './articles/melhores-cortes-para-churrasco';
+import listaDeComprasChurrasco from './articles/lista-de-compras-churrasco';
+import churrascoBarato from './articles/churrasco-barato';
+import comoAcenderCarvao from './articles/como-acender-carvao';
+import comoSalgarCarneComSalGrosso from './articles/como-salgar-carne-com-sal-grosso';
+import paoDeAlhoCaseiro from './articles/pao-de-alho-caseiro';
+import vinagreteDeChurrasco from './articles/vinagrete-de-churrasco';
+import farofaDeChurrasco from './articles/farofa-de-churrasco';
+import costelinhaSuinaNaChurrasqueira from './articles/costelinha-suina-na-churrasqueira';
 import type { ArticleSlug } from './slugs';
 
 export type { Article, Block, Guia, Inline, Receita } from './model';
@@ -9,6 +24,21 @@ export { SLUGS } from './slugs';
 
 /** tsc requires every slug, and each value's slug must equal its key. */
 export const ARTICLES: { readonly [S in ArticleSlug]: Article & { readonly slug: S } } = {
+  'quanto-de-carne-por-pessoa': quantoDeCarnePorPessoa,
+  'quantos-kg-de-carne-para-churrasco': quantosKgDeCarneParaChurrasco,
+  'quanto-de-carvao-para-churrasco': quantoDeCarvaoParaChurrasco,
+  'quanta-cerveja-e-refrigerante-por-pessoa': quantaCervejaERefrigerantePorPessoa,
+  'quanto-de-gelo-para-churrasco': quantoDeGeloParaChurrasco,
+  'quanto-de-linguica-por-pessoa': quantoDeLinguicaPorPessoa,
+  'melhores-cortes-para-churrasco': melhoresCortesParaChurrasco,
+  'lista-de-compras-churrasco': listaDeComprasChurrasco,
+  'churrasco-barato': churrascoBarato,
+  'como-acender-carvao': comoAcenderCarvao,
+  'como-salgar-carne-com-sal-grosso': comoSalgarCarneComSalGrosso,
+  'pao-de-alho-caseiro': paoDeAlhoCaseiro,
+  'vinagrete-de-churrasco': vinagreteDeChurrasco,
+  'farofa-de-churrasco': farofaDeChurrasco,
+  'costelinha-suina-na-churrasqueira': costelinhaSuinaNaChurrasqueira,
   'churrasco-para-10-pessoas': paginaPessoas('churrasco-para-10-pessoas'),
   'churrasco-para-15-pessoas': paginaPessoas('churrasco-para-15-pessoas'),
   'churrasco-para-20-pessoas': paginaPessoas('churrasco-para-20-pessoas'),

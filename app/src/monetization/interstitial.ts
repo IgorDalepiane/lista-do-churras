@@ -1,4 +1,5 @@
 import { AdEventType, InterstitialAd, TestIds } from 'react-native-google-mobile-ads';
+import type { AdFormat } from '../privacy/ads';
 import { canRequestAdsNow, ensureConsent } from './consent';
 import { decideListAd, INITIAL_LIST_AD_MEMORY, type ListAdMemory } from './listAdPolicy';
 import { ADMOB_INTERSTITIAL_UNIT_ID, ADS_USE_TEST_UNITS } from './runtime';
@@ -6,6 +7,8 @@ import { ADMOB_INTERSTITIAL_UNIT_ID, ADS_USE_TEST_UNITS } from './runtime';
 // The Android module emits nothing when the SDK refuses to show, so a show that never opens
 // must still reveal the list.
 const SHOW_OPEN_TIMEOUT_MS = 2000;
+
+export const FORMAT: AdFormat = 'tela_cheia_lista';
 
 let memory: ListAdMemory = INITIAL_LIST_AD_MEMORY;
 let ad: InterstitialAd | null = null;

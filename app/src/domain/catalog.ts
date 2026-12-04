@@ -116,6 +116,6 @@ export const HUNGER_MUL: Record<Hunger, number> = {
 };
 
 /** Coarse salt per kg of meat, sold in 500 g packs. */
-export const SAL_GROSSO = { gPorKgCarne: 40, minimoKg: 0.5, pacoteKg: 0.5 } as const;
+export const SAL_GROSSO = { gPorKgCarne: 40, minimoKg: 0.5, passoKg: 0.5 } as const;
 /** Soft drink per non-drinker over a 4 h churrasco, split across the soft drinks picked. */
 export const SEM_ALCOOL_L_POR_PESSOA = 0.6;

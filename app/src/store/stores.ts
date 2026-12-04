@@ -2,9 +2,10 @@
 // state only through the exported functions. A module store (not context) so the shell's back
 // handler can read the wizard outside render.
 import { useSyncExternalStore } from 'react';
+import { EMPTY_SAVED, parseSavedFile, reduceSaved, serializeSavedFile, type SavedAction, type SavedState } from '../domain/saved';
 import { parseSavedWizard, serializeWizard, type WizardState } from '../domain/wizard';
 import { parseNav, reduceNav, serializeNav, type NavAction, type NavState } from '../nav/nav';
-import { kvSlot, type DeviceSlot } from './device';
+import { fileSlot, kvSlot, type DeviceSlot } from './device';
 
 type Store<S> = {
   get(): S;
@@ -40,9 +41,13 @@ function useStore<S>(store: Store<S>): S {
 
 const wizardStore = persisted(kvSlot('wizard_progress', { parse: parseSavedWizard, serialize: serializeWizard }));
 const navStore = persisted(kvSlot('nav_state', { parse: parseNav, serialize: serializeNav }));
+const savedStore = persisted(
+  fileSlot('saved_churrascos', { parse: parseSavedFile, serialize: serializeSavedFile, empty: EMPTY_SAVED }),
+);
 
 export const useWizard = (): WizardState => useStore(wizardStore);
 export const useNav = (): NavState => useStore(navStore);
+export const useSaved = (): SavedState => useStore(savedStore);
 
 export function updateWizard(fn: (w: WizardState) => WizardState): void {
   wizardStore.update(fn);
@@ -50,6 +55,12 @@ export function updateWizard(fn: (w: WizardState) => WizardState): void {
 
 export function nav(action: NavAction): void {
   navStore.update((s) => reduceNav(s, action));
+}
+
+/** Deleting also drops that churrasco's screens, so back never lands on a deleted list. */
+export function saved(action: SavedAction): void {
+  savedStore.update((s) => reduceSaved(s, action));
+  if (action.type === 'remove') nav({ type: 'forgetSaved', id: action.id });
 }
 
 /** For the back handler, which runs outside render. */

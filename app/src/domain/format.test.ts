@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { groupItens, listaTexto } from './format';
+import { groupItens, listaTexto, parseQuantidade } from './format';
 import type { ListaItem } from './types';
 
 test('lista agrupa carne, mesa, fogo e sal, e bebida nessa ordem', () => {
@@ -17,18 +17,41 @@ test('lista agrupa carne, mesa, fogo e sal, e bebida nessa ordem', () => {
   );
 });
 
-test('texto copiado lista cada item com a quantidade e fecha com a carne total', () => {
+test('o texto compartilhado agrupa por seção, soma a carne e marca o que já foi comprado', () => {
   const texto = listaTexto({
-    ok: true,
-    carneKg: 3,
+    titulo: 'Churrasco do Zé',
+    meta: '12 pessoas · 6 h de fogo',
     itens: [
       { id: 'picanha', nome: 'Picanha', quantidade: 1.5, unidade: 'kg', secao: 'carne' },
+      { id: 'linguica', nome: 'Linguiça', quantidade: 1.2, unidade: 'kg', secao: 'carne', comprado: true },
       { id: 'pao_de_alho', nome: 'Pão de alho', quantidade: 6, unidade: 'un', secao: 'acompanhamento' },
     ],
   });
-  assert.equal(texto, 'Lista do Churras\n\nPicanha: 1,5 kg\nPão de alho: 6 un\n\nCarne total: 3,0 kg');
+  assert.equal(
+    texto,
+    [
+      '🔥 Churrasco do Zé',
+      '12 pessoas · 6 h de fogo',
+      '',
+      '🥩 Carne · 2,7 kg',
+      '• Picanha: 1,5 kg',
+      '✅ Linguiça: 1,2 kg',
+      '',
+      '🥗 Mesa',
+      '• Pão de alho: 6 un',
+      '',
+      'Feito com Lista do Churras',
+      'https://play.google.com/store/apps/details?id=com.listadochurras.app',
+    ].join('\n'),
+  );
 });
 
-test('texto copiado de uma lista inválida é o motivo', () => {
-  assert.equal(listaTexto({ ok: false, motivo: 'Escolha pelo menos um corte.' }), 'Escolha pelo menos um corte.');
+test('quantidade digitada aceita vírgula ou ponto, zero, e unidade inteira', () => {
+  assert.equal(parseQuantidade('1,5', 'kg'), 1.5);
+  assert.equal(parseQuantidade(' 2.25 ', 'L'), 2.25);
+  assert.equal(parseQuantidade('0', 'kg'), 0);
+  assert.equal(parseQuantidade('12', 'un'), 12);
+  for (const [text, unidade] of [['', 'kg'], ['-1', 'kg'], ['abc', 'kg'], ['1,5', 'un'], ['1000', 'kg'], ['1,2,3', 'kg']] as const) {
+    assert.equal(parseQuantidade(text, unidade), null, `${text} ${unidade}`);
+  }
 });

@@ -6,8 +6,9 @@ import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { stepBack } from '../domain/wizard';
 import { AnchoredBanner } from '../monetization/AnchoredBanner';
-import { backOutcome, screenKey, top, type Screen, type Tab } from '../nav/nav';
-import { nav, readNav, readWizard, updateWizard, useNav } from '../store/stores';
+import { findSaved, type SavedState } from '../domain/saved';
+import { backOutcome, screenKey, type Screen, type Tab } from '../nav/nav';
+import { nav, readNav, readWizard, updateWizard, useNav, useSaved } from '../store/stores';
 import { ArticleScreen } from './ArticleScreen';
 import { ContentHome } from './ContentHome';
 import { enterStepForward, useReduceMotion } from './motion';
@@ -41,8 +42,14 @@ function onBack(): boolean {
 
 export function AppShell() {
   const navState = useNav();
+  const savedState = useSaved();
   const reduceMotion = useReduceMotion();
-  const screen = top(navState);
+  const missing = navState.stack.flatMap((s) => ('id' in s && !findSaved(savedState, s.id) ? [s.id] : []));
+  const screen = resolveTop(navState.stack, savedState);
+
+  useEffect(() => {
+    for (const id of missing) nav({ type: 'forgetSaved', id });
+  }, [missing.join()]);
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', onBack);
@@ -64,6 +71,11 @@ export function AppShell() {
       {screen ? null : <TabBar active={navState.tab} />}
     </SafeAreaView>
   );
+}
+
+/** The top screen, skipping any that shows a churrasco no longer saved (a restored nav state). */
+export function resolveTop(stack: readonly Screen[], saved: SavedState): Screen | undefined {
+  return stack.findLast((s) => !('id' in s) || findSaved(saved, s.id) !== undefined);
 }
 
 function TabView({ tab }: { tab: Tab }) {

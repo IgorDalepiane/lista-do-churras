@@ -85,8 +85,8 @@ function beerL(drinkers: number, hours: number): number {
 
 export function salGrossoKg(carneKg: number): number {
   const kg = (carneKg * SAL_GROSSO.gPorKgCarne) / 1000;
-  const pacotes = Math.ceil(kg / SAL_GROSSO.pacoteKg - 1e-9);
-  return Math.max(SAL_GROSSO.minimoKg, pacotes * SAL_GROSSO.pacoteKg);
+  const pacotes = Math.ceil(kg / SAL_GROSSO.passoKg - 1e-9);
+  return Math.max(SAL_GROSSO.minimoKg, pacotes * SAL_GROSSO.passoKg);
 }
 
 type SoftDrink = 'refrigerante' | 'suco';
