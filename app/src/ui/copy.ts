@@ -71,6 +71,20 @@ export const savedCopy = {
   nameConfirm: 'Salvar',
 };
 
+export const contentCopy = {
+  title: 'Conteúdo',
+  minutes: (n: number) => `${n} min de leitura`,
+  tip: 'Dica:',
+  faq: 'Perguntas frequentes',
+  cta: 'Calcular meu churrasco',
+  ingredients: 'Ingredientes',
+  steps: 'Modo de preparo',
+  recipeMeta: (rende: string, preparo: number, cozimento: number) =>
+    `Rende ${rende} · Preparo ${preparo} min · Cozimento ${cozimento} min`,
+  privacy: 'Privacidade',
+  rate: 'Avaliar o app',
+};
+
 export const restartCopy = {
   title: 'Começar de novo?',
   body: 'As respostas deste churrasco serão apagadas.',
