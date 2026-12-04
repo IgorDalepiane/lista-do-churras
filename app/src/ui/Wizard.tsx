@@ -15,10 +15,31 @@ import { Ionicons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { calcularLista, equalPercents, rebalancePercents } from '../domain/calculate';
-import { CUTS, HUNGER_LABEL, SIDES } from '../domain/catalog';
-import { formatQty, groupItens, listaTexto, SECAO_LABEL } from '../domain/format';
-import type { CutId, Hunger, SideId } from '../domain/types';
-import { canAdvance, INITIAL_WIZARD, reconcile, stepsFor, toChurrascoInput, type WizardAnswers } from '../domain/wizard';
+import {
+  CUT_GROUP_LABEL,
+  CUTS,
+  CUTS_BY_GROUP,
+  HUNGER_LABEL,
+  SECAO_LABEL,
+  SIDE_IDS,
+  SIDES,
+  type CutId,
+  type SideId,
+} from '../domain/catalog';
+import { formatQty, groupItens, listaTexto } from '../domain/format';
+import type { Hunger } from '../domain/types';
+import {
+  canAdvance,
+  INITIAL_WIZARD,
+  parseSavedWizard,
+  reconcile,
+  serializeWizard,
+  stepBack,
+  stepForward,
+  stepsFor,
+  toChurrascoInput,
+  type WizardAnswers,
+} from '../domain/wizard';
 import { AdSlot } from '../monetization/AdSlot';
 import { beforeList } from '../monetization/interstitial';
 import { useMonetization } from '../monetization/MonetizationProvider';
@@ -47,7 +68,7 @@ import {
   useReduceMotion,
 } from './motion';
 import { PrivacyPolicy } from './PrivacyPolicy';
-import { loadProgress, saveProgress } from './progress';
+import { kvSlot } from '../store/device';
 import { C, TILE } from './theme';
 
 const HUNGER_OPTS = (['pouco', 'medio', 'muito'] as Hunger[]).map((id) => ({
@@ -63,9 +84,11 @@ const HOUR_PRESETS = [
   { h: 12, tag: 'Virada' },
 ];
 
+const wizardSlot = kvSlot('wizard_progress', { parse: parseSavedWizard, serialize: serializeWizard });
+
 export function Wizard() {
-  const [wizard, setWizard] = useState(loadProgress);
-  useEffect(() => saveProgress(wizard), [wizard]);
+  const [wizard, setWizard] = useState(wizardSlot.load);
+  useEffect(() => wizardSlot.save(wizard), [wizard]);
   const { answers: a, step } = wizard;
   const [copied, setCopied] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);
@@ -118,10 +141,7 @@ export function Wizard() {
     if (!canContinue()) return;
     const advance = () => {
       setDirection('forward');
-      setWizard((w) => {
-        const s = stepsFor(w.answers);
-        return { ...w, step: s[Math.min(s.indexOf(w.step) + 1, s.length - 1)] };
-      });
+      setWizard(stepForward);
     };
     if (steps[stepIndex + 1] === 'lista') void beforeList(monetization.adsRemoved).then(advance);
     else advance();
@@ -147,10 +167,7 @@ export function Wizard() {
       return;
     }
     setDirection('back');
-    setWizard((w) => {
-      const s = stepsFor(w.answers);
-      return { ...w, step: s[Math.max(s.indexOf(w.step) - 1, 0)] };
-    });
+    setWizard(stepBack);
   }, [showPrivacy]);
 
   useEffect(() => {
@@ -223,32 +240,37 @@ export function Wizard() {
           <Animated.View key={`${stepIndex}-${step}`} entering={stepEntering}>
             {step === 'cortes' && (
               <Screen title={titles.cortes}>
-                <Grid>
-                  {CUTS.map((c, i) => (
-                    <SelectCard
-                      key={c.id}
-                      icon={<ItemIcon id={c.id} />}
-                      label={c.nome}
-                      tint={TILE[i % TILE.length]}
-                      on={a.corteIds.includes(c.id)}
-                      onPress={() => toggleCut(c.id)}
-                    />
-                  ))}
-                </Grid>
+                {CUTS_BY_GROUP.map((g) => (
+                  <View key={g.grupo} style={styles.cutGroup}>
+                    <GroupLabel>{CUT_GROUP_LABEL[g.grupo]}</GroupLabel>
+                    <Grid>
+                      {g.ids.map((id, i) => (
+                        <SelectCard
+                          key={id}
+                          icon={<ItemIcon id={id} />}
+                          label={CUTS[id].nome}
+                          tint={TILE[i % TILE.length]}
+                          on={a.corteIds.includes(id)}
+                          onPress={() => toggleCut(id)}
+                        />
+                      ))}
+                    </Grid>
+                  </View>
+                ))}
               </Screen>
             )}
 
             {step === 'acompanhamentos' && (
               <Screen title={titles.acompanhamentos}>
                 <Grid>
-                  {SIDES.map((s, i) => (
+                  {SIDE_IDS.map((id, i) => (
                     <SelectCard
-                      key={s.id}
-                      icon={<ItemIcon id={s.id} />}
-                      label={s.nome}
+                      key={id}
+                      icon={<ItemIcon id={id} />}
+                      label={SIDES[id].nome}
                       tint={TILE[i % TILE.length]}
-                      on={a.acompanhamentoIds.includes(s.id)}
-                      onPress={() => toggleSide(s.id)}
+                      on={a.acompanhamentoIds.includes(id)}
+                      onPress={() => toggleSide(id)}
                     />
                   ))}
                 </Grid>
@@ -330,6 +352,11 @@ export function Wizard() {
                   on={a.incluirRefrigerante}
                   onPress={() => edit((a) => ({ incluirRefrigerante: !a.incluirRefrigerante }))}
                 />
+                <Checkbox
+                  label={beer.juice}
+                  on={a.incluirSuco}
+                  onPress={() => edit((a) => ({ incluirSuco: !a.incluirSuco }))}
+                />
                 <Checkbox label={beer.water} on={a.incluirAgua} onPress={() => edit((a) => ({ incluirAgua: !a.incluirAgua }))} />
               </Screen>
             )}
@@ -343,7 +370,7 @@ export function Wizard() {
             {step === 'partilha' && (
               <Screen title={titles.partilha} sub={lista.ok ? split.total(formatQty(lista.carneKg, 'kg')) : undefined}>
                 {a.corteIds.map((id) => {
-                  const nome = CUTS.find((c) => c.id === id)?.nome ?? id;
+                  const nome = CUTS[id].nome;
                   const pct = a.percentuais[id] ?? 0;
                   const kg = lista.ok ? lista.itens.find((i) => i.id === id)?.quantidade : undefined;
                   return (
@@ -521,6 +548,7 @@ function HungerRow({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
+  cutGroup: { marginBottom: 8 },
   top: {
     flexDirection: 'row',
     alignItems: 'center',

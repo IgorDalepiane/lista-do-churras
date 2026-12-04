@@ -1,5 +1,9 @@
-import { BASE_G, CUTS, HUNGER_MUL, SIDES } from './catalog';
-import type { ChurrascoInput, CutId, Hunger, Lista, ListaItem, SideId } from './types';
+import { BASE_G, HUNGER_MUL, ITEMS, SAL_GROSSO, SEM_ALCOOL_L_POR_PESSOA, type ItemId, type SideId } from './catalog';
+import type { ChurrascoInput, Hunger, Lista, ListaItem } from './types';
+
+export function linha(id: ItemId, quantidade: number): ListaItem {
+  return { id, quantidade, ...ITEMS[id] };
+}
 
 export function durationMul(hours: number): number {
   const h = Math.min(12, Math.max(1, hours));
@@ -79,9 +83,23 @@ function beerL(drinkers: number, hours: number): number {
   return roundKg(Math.max(1, 0.5 * h * drinkers));
 }
 
-function sodaL(nonDrinkers: number, hours: number): number {
-  if (nonDrinkers <= 0) return 0;
-  return roundKg(0.6 * nonDrinkers * durationMul(hours));
+export function salGrossoKg(carneKg: number): number {
+  const kg = (carneKg * SAL_GROSSO.gPorKgCarne) / 1000;
+  const pacotes = Math.ceil(kg / SAL_GROSSO.pacoteKg - 1e-9);
+  return Math.max(SAL_GROSSO.minimoKg, pacotes * SAL_GROSSO.pacoteKg);
+}
+
+type SoftDrink = 'refrigerante' | 'suco';
+
+/** Picking juice next to soda divides the non-drinkers' volume instead of adding to it. */
+export function semAlcool(
+  nonDrinkers: number,
+  hours: number,
+  picked: readonly SoftDrink[],
+): { id: SoftDrink; litros: number }[] {
+  if (nonDrinkers <= 0 || picked.length === 0) return [];
+  const total = SEM_ALCOOL_L_POR_PESSOA * nonDrinkers * durationMul(hours);
+  return picked.map((id) => ({ id, litros: roundKg(total / picked.length) }));
 }
 
 function waterL(people: number, hours: number): number {
@@ -93,22 +111,21 @@ function peopleTotal(input: ChurrascoInput): number {
   return input.homens + input.mulheres + input.criancas;
 }
 
-function sideQty(id: SideId, people: number): { quantidade: number; unidade: ListaItem['unidade'] } {
+function sideQty(id: SideId, people: number): number {
   switch (id) {
     case 'farofa':
-      return { quantidade: roundKg(0.05 * people), unidade: 'kg' };
+      return roundKg(0.05 * people);
     case 'vinagrete':
-      return { quantidade: roundKg(0.04 * people), unidade: 'kg' };
+      return roundKg(0.04 * people);
     case 'pao':
     case 'pao_de_alho':
     case 'queijo_coalho':
-      return { quantidade: people, unidade: 'un' };
-    case 'gelo':
-      return { quantidade: roundKg(0.5 * people), unidade: 'kg' };
-    case 'copo':
-      return { quantidade: people * 2, unidade: 'un' };
     case 'prato':
-      return { quantidade: people, unidade: 'un' };
+      return people;
+    case 'gelo':
+      return roundKg(0.5 * people);
+    case 'copo':
+      return people * 2;
   }
 }
 
@@ -130,83 +147,36 @@ export function calcularLista(input: ChurrascoInput): Lista {
     gramsFor(input.criancas, input.fomeCrianca, BASE_G.crianca, input.horas);
   const carneKg = roundKg(carneG / 1000);
 
-  const percents =
-    input.corteIds.length === 1
-      ? { [input.corteIds[0]]: 100 }
-      : input.corteIds.reduce<Record<string, number>>((acc, id) => {
-          acc[id] = input.percentuais[id] ?? 0;
-          return acc;
-        }, {});
+  const percents: Partial<Record<string, number>> =
+    input.corteIds.length === 1 ? { [input.corteIds[0]]: 100 } : input.percentuais;
   const pctSum = input.corteIds.reduce((s, id) => s + (percents[id] ?? 0), 0);
   const norm = pctSum > 0 ? pctSum : 100;
 
   const itens: ListaItem[] = [];
   for (const id of input.corteIds) {
-    const nome = CUTS.find((c) => c.id === id)?.nome ?? id;
-    const pct = (percents[id] ?? 0) / norm;
-    itens.push({
-      id,
-      nome,
-      quantidade: roundKg(carneKg * pct),
-      unidade: 'kg',
-      secao: 'carne',
-    });
+    itens.push(linha(id, roundKg(carneKg * ((percents[id] ?? 0) / norm))));
   }
-
   for (const id of input.acompanhamentoIds) {
-    const nome = SIDES.find((s) => s.id === id)?.nome ?? id;
-    const q = sideQty(id, people);
-    itens.push({ id, nome, quantidade: q.quantidade, unidade: q.unidade, secao: 'acompanhamento' });
+    itens.push(linha(id, sideQty(id, people)));
   }
-
-  itens.push({
-    id: 'carvao',
-    nome: 'Carvão',
-    quantidade: charcoalKg(carneKg, input.horas, input.homens + input.mulheres),
-    unidade: 'kg',
-    secao: 'carvao',
-  });
-
+  itens.push(linha('carvao', charcoalKg(carneKg, input.horas, input.homens + input.mulheres)));
+  itens.push(linha('sal_grosso', salGrossoKg(carneKg)));
   if (input.bebidaAlcoolica) {
-    itens.push({
-      id: 'cerveja',
-      nome: 'Cerveja',
-      quantidade: beerL(input.quantosBebem, input.horas),
-      unidade: 'L',
-      secao: 'bebida',
-    });
+    itens.push(linha('cerveja', beerL(input.quantosBebem, input.horas)));
   }
 
   const drinkers = input.bebidaAlcoolica ? input.quantosBebem : 0;
   const nonDrinkers = people - drinkers;
-  if (input.incluirRefrigerante) {
-    const quantidade = sodaL(nonDrinkers, input.horas);
-    if (quantidade > 0) {
-      itens.push({
-        id: 'refrigerante',
-        nome: 'Refrigerante',
-        quantidade,
-        unidade: 'L',
-        secao: 'bebida',
-      });
-    }
+  const softDrinks: SoftDrink[] = [];
+  if (input.incluirRefrigerante) softDrinks.push('refrigerante');
+  if (input.incluirSuco) softDrinks.push('suco');
+  for (const d of semAlcool(nonDrinkers, input.horas, softDrinks)) {
+    if (d.litros > 0) itens.push(linha(d.id, d.litros));
   }
   if (input.incluirAgua) {
     const quantidade = waterL(people, input.horas);
-    if (quantidade > 0) {
-      itens.push({
-        id: 'agua',
-        nome: 'Água',
-        quantidade,
-        unidade: 'L',
-        secao: 'bebida',
-      });
-    }
+    if (quantidade > 0) itens.push(linha('agua', quantidade));
   }
 
   return { ok: true, carneKg, itens };
-}
-
-export function isCutId(id: string): id is CutId {
-  return CUTS.some((c) => c.id === id);
 }

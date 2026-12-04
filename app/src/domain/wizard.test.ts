@@ -2,10 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   INITIAL_WIZARD,
+  parseChurrascoInput,
   parseSavedWizard,
   reconcile,
   serializeWizard,
+  stepBack,
+  stepForward,
   stepsFor,
+  toChurrascoInput,
   type WizardAnswers,
   type WizardState,
 } from './wizard';
@@ -80,4 +84,30 @@ test('reconcile segura quem bebe no total de pessoas e refaz a divisão quando o
   assert.equal(Math.round(sum * 10) / 10, 100);
   const kept = answers();
   assert.equal(reconcile(kept).percentuais, kept.percentuais);
+});
+
+test('voltar e avançar seguem os passos que valem para as respostas', () => {
+  const noBeer: WizardState = { step: 'bebida', answers: answers({ bebidaAlcoolica: false, corteIds: ['picanha'], percentuais: { picanha: 100 } }) };
+  assert.equal(stepForward(noBeer).step, 'lista');
+  assert.equal(stepBack({ ...noBeer, step: 'lista' }).step, 'bebida');
+  const first: WizardState = { step: 'cortes', answers: answers() };
+  assert.equal(stepBack(first), first);
+  const last: WizardState = { step: 'lista', answers: answers() };
+  assert.equal(stepForward(last), last);
+});
+
+test('entrada de churrasco salvo volta igual e precisa estar completa', () => {
+  const input = toChurrascoInput(answers());
+  assert.deepEqual(parseChurrascoInput(JSON.parse(JSON.stringify(input))), input);
+  const { horas: _, ...semHoras } = input;
+  assert.equal(parseChurrascoInput(semHoras), undefined);
+  assert.equal(parseChurrascoInput({ ...input, bebidaAlcoolica: null }), undefined);
+  assert.equal(parseChurrascoInput('x'), undefined);
+});
+
+test('save antigo sem suco abre com suco desligado', () => {
+  const { incluirSuco: _, ...antigo } = answers();
+  assert.equal(parseSavedWizard(saved('bebida', antigo)).answers.incluirSuco, false);
+  const { incluirSuco: __, ...inputAntigo } = toChurrascoInput(answers({ incluirSuco: true }));
+  assert.equal(parseChurrascoInput(inputAntigo)?.incluirSuco, false);
 });

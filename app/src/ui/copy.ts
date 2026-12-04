@@ -1,4 +1,6 @@
 import type { StepId } from '../domain/wizard';
+import { ADS, ADS_FIXED } from '../privacy/ads';
+import { STORAGE } from '../privacy/storage';
 
 export const STEP_NAME: Record<StepId, string> = {
   cortes: 'Grelha',
@@ -58,6 +60,7 @@ export const beer = {
   no: 'Não, só o churrasco',
   extra: 'Também na lista',
   soda: 'Refrigerante',
+  juice: 'Suco',
   water: 'Água',
 };
 
@@ -85,6 +88,8 @@ export const adsCopy = {
   defaultPrice: 'R$ 9,90',
 };
 
+const bullets = (lines: readonly string[]) => lines.map((l) => `• ${l}`).join('\n');
+
 export const privacy = {
   title: 'Privacidade',
   intro:
@@ -92,7 +97,7 @@ export const privacy = {
   sections: [
     {
       heading: 'O que fica no aparelho',
-      body: 'Gente, cortes e quantidades. Essas respostas ficam salvas no aparelho, para a lista voltar se o app fechar, e não são enviadas para a gente. O app funciona sem internet depois de instalado, salvo anúncios, compra na loja e uma checagem de atualização do código quando o aparelho está online.',
+      body: `O app guarda só isto no aparelho, e nada disso é enviado para a gente:\n${bullets(Object.values(STORAGE))}\nO app funciona sem internet depois de instalado, salvo anúncios, compra na loja e uma checagem de atualização do código quando o aparelho está online.`,
     },
     {
       heading: 'Atualizações do app',
@@ -100,7 +105,7 @@ export const privacy = {
     },
     {
       heading: 'Anúncios',
-      body: 'Na versão grátis, o Google AdMob pode mostrar um anúncio na tela da lista e, de vez em quando, um anúncio de tela cheia antes de abrir a lista. Nenhum anúncio cobre os kg. Abaixo da lista tem um convite para remover os anúncios. O Google pode tratar dados do anúncio conforme a política dele. O formulário de consentimento ou o pedido do sistema aparece quando a lei ou o sistema pede.',
+      body: `Na versão grátis, o Google AdMob pode mostrar:\n${bullets(Object.values(ADS))}\n${ADS_FIXED.join(' ')} O Google pode tratar dados do anúncio conforme a política dele. O formulário de consentimento ou o pedido do sistema aparece quando a lei ou o sistema pede.`,
     },
     {
       heading: 'Compra na loja',

@@ -1,6 +1,6 @@
 import { equalPercents } from './calculate';
-import { CUTS, SIDES } from './catalog';
-import type { ChurrascoInput, CutId, Hunger, SideId } from './types';
+import { CUT_IDS, SIDE_IDS, type CutId, type SideId } from './catalog';
+import type { ChurrascoInput, Hunger } from './types';
 
 export type StepId =
   | 'cortes'
@@ -50,6 +50,7 @@ export const INITIAL_WIZARD: WizardState = {
     bebidaAlcoolica: null,
     quantosBebem: 0,
     incluirRefrigerante: true,
+    incluirSuco: false,
     incluirAgua: false,
   },
 };
@@ -64,6 +65,19 @@ export function stepsFor(answers: WizardAnswers): StepId[] {
     if (s === 'partilha') return answers.corteIds.length >= 2;
     return true;
   });
+}
+
+/** The previous step, or the same state when the wizard is already on its first step. */
+export function stepBack(w: WizardState): WizardState {
+  const steps = stepsFor(w.answers);
+  const step = steps[Math.max(steps.indexOf(w.step) - 1, 0)];
+  return step === w.step ? w : { ...w, step };
+}
+
+export function stepForward(w: WizardState): WizardState {
+  const steps = stepsFor(w.answers);
+  const step = steps[Math.min(steps.indexOf(w.step) + 1, steps.length - 1)];
+  return step === w.step ? w : { ...w, step };
 }
 
 export function canAdvance(step: StepId, answers: WizardAnswers): boolean {
@@ -113,16 +127,39 @@ export function parseSavedWizard(raw: string | null): WizardState {
     return INITIAL_WIZARD;
   }
   if (!isRecord(saved) || saved.v !== SAVE_VERSION || !isRecord(saved.answers)) return INITIAL_WIZARD;
-  const savedAnswers = saved.answers;
-  const loose = Object.fromEntries(
-    (Object.keys(FIELD_PARSERS) as (keyof WizardAnswers)[]).map((k) => [k, field(k, savedAnswers)]),
-  ) as WizardAnswers;
-  const answers = reconcile(loose);
+  const answers = reconcile(parseFields(saved.answers, (k) => INITIAL_WIZARD.answers[k]) ?? INITIAL_WIZARD.answers);
   return { answers, step: resolveStep(answers, typeof saved.step === 'string' ? saved.step : null) };
 }
 
-const CUT_IDS: ReadonlySet<CutId> = new Set(CUTS.map((c) => c.id));
-const SIDE_IDS: ReadonlySet<SideId> = new Set(SIDES.map((s) => s.id));
+/** Fields added after a saved churrasco was written get a default here, by name. */
+const LATER_INPUT_FIELDS: Partial<WizardAnswers> = { incluirSuco: false };
+
+/**
+ * A saved churrasco's stored input. Unlike wizard answers it must be complete: a missing or
+ * invalid field drops the entry instead of borrowing a wizard default.
+ */
+export function parseChurrascoInput(raw: unknown): ChurrascoInput | undefined {
+  if (!isRecord(raw)) return undefined;
+  const a = parseFields(raw, (k) => LATER_INPUT_FIELDS[k]);
+  if (!a || a.bebidaAlcoolica === null) return undefined;
+  return { ...a, bebidaAlcoolica: a.bebidaAlcoolica };
+}
+
+function parseFields(
+  raw: Record<string, unknown>,
+  fallback: <K extends keyof WizardAnswers>(k: K) => WizardAnswers[K] | undefined,
+): WizardAnswers | undefined {
+  const out: Partial<Record<keyof WizardAnswers, unknown>> = {};
+  for (const k of Object.keys(FIELD_PARSERS) as (keyof WizardAnswers)[]) {
+    const v = FIELD_PARSERS[k](raw[k]) ?? fallback(k);
+    if (v === undefined) return undefined;
+    out[k] = v;
+  }
+  return out as WizardAnswers;
+}
+
+const CUT_SET: ReadonlySet<CutId> = new Set(CUT_IDS);
+const SIDE_SET: ReadonlySet<SideId> = new Set(SIDE_IDS);
 const HUNGERS: ReadonlySet<Hunger> = new Set(['pouco', 'medio', 'muito']);
 
 const FIELD_PARSERS: { [K in keyof WizardAnswers]: (raw: unknown) => WizardAnswers[K] | undefined } = {
@@ -133,18 +170,15 @@ const FIELD_PARSERS: { [K in keyof WizardAnswers]: (raw: unknown) => WizardAnswe
   fomeMulher: (v) => member(v, HUNGERS),
   fomeCrianca: (v) => member(v, HUNGERS),
   horas: (v) => intIn(v, 1, 12),
-  corteIds: (v) => knownIds(v, CUT_IDS),
+  corteIds: (v) => knownIds(v, CUT_SET),
   percentuais: (v) => percentMap(v),
-  acompanhamentoIds: (v) => knownIds(v, SIDE_IDS),
+  acompanhamentoIds: (v) => knownIds(v, SIDE_SET),
   bebidaAlcoolica: (v) => (v === true || v === false || v === null ? v : undefined),
   quantosBebem: (v) => intIn(v, 0, 999),
   incluirRefrigerante: (v) => (typeof v === 'boolean' ? v : undefined),
+  incluirSuco: (v) => (typeof v === 'boolean' ? v : undefined),
   incluirAgua: (v) => (typeof v === 'boolean' ? v : undefined),
 };
-
-function field<K extends keyof WizardAnswers>(k: K, saved: Record<string, unknown>): WizardAnswers[K] {
-  return FIELD_PARSERS[k](saved[k]) ?? INITIAL_WIZARD.answers[k];
-}
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -168,10 +202,10 @@ function knownIds<T extends string>(v: unknown, known: ReadonlySet<T>): T[] | un
   return ids;
 }
 
-function percentMap(v: unknown): Record<string, number> | undefined {
+function percentMap(v: unknown): Partial<Record<CutId, number>> | undefined {
   if (!isRecord(v)) return undefined;
   const valid = Object.values(v).every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100);
-  return valid ? (v as Record<string, number>) : undefined;
+  return valid ? (v as Partial<Record<CutId, number>>) : undefined;
 }
 
 function resolveStep(answers: WizardAnswers, saved: string | null): StepId {
