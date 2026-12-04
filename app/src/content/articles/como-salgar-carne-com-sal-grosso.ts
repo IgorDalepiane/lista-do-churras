@@ -18,7 +18,7 @@ const artigo: Guia & { slug: 'como-salgar-carne-com-sal-grosso' } = {
   titulo: 'Como salgar carne com sal grosso no churrasco',
   descricao:
     'Quando salgar, quanto sal grosso comprar por kg de carne e como salgar picanha, costela, linguiça e frango. Com tabela por número de pessoas.',
-  busca: 'sal grosso churrasco',
+  buscaAlvo: 'sal grosso churrasco',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [

@@ -1,7 +1,6 @@
 import { Image, Text, type ImageSourcePropType } from 'react-native';
 import type { ItemId } from '../domain/catalog';
 
-// No fallback: a catalog item without art fails tsc here, and icons.test.ts rejects a copied PNG.
 const ICONS: Record<ItemId, ImageSourcePropType> = {
   picanha: require('../../assets/items/picanha.png'),
   alcatra: require('../../assets/items/alcatra.png'),

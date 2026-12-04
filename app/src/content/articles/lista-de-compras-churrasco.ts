@@ -32,7 +32,7 @@ const artigo: Guia & { slug: 'lista-de-compras-churrasco' } = {
   titulo: 'Lista de compras do churrasco para 10 e 20 pessoas',
   descricao:
     'Checklist do churrasco com carne, carvão, sal grosso, bebida, gelo, mesa e utensílios, com as quantidades prontas para 10 e 20 pessoas.',
-  busca: 'lista de compras churrasco 10 pessoas',
+  buscaAlvo: 'lista de compras churrasco 10 pessoas',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [

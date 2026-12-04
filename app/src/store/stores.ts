@@ -1,6 +1,3 @@
-// The persisted app states and their only writers. Screens read through the hooks and change
-// state only through the exported functions. A module store (not context) so the shell's back
-// handler can read the wizard outside render.
 import { useSyncExternalStore } from 'react';
 import { EMPTY_SAVED, parseSavedFile, reduceSaved, serializeSavedFile, type SavedAction, type SavedState } from '../domain/saved';
 import { parseSavedWizard, serializeWizard, type WizardState } from '../domain/wizard';
@@ -9,7 +6,6 @@ import { fileSlot, kvSlot, type DeviceSlot } from './device';
 
 type Store<S> = {
   get(): S;
-  /** A function that returns the same reference writes and re-renders nothing. */
   update(fn: (s: S) => S): void;
   subscribe(listener: () => void): () => void;
 };
@@ -57,12 +53,10 @@ export function nav(action: NavAction): void {
   navStore.update((s) => reduceNav(s, action));
 }
 
-/** Deleting also drops that churrasco's screens, so back never lands on a deleted list. */
 export function saved(action: SavedAction): void {
   savedStore.update((s) => reduceSaved(s, action));
   if (action.type === 'remove') nav({ type: 'forgetSaved', id: action.id });
 }
 
-/** For the back handler, which runs outside render. */
 export const readWizard = (): WizardState => wizardStore.get();
 export const readNav = (): NavState => navStore.get();

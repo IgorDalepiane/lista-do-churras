@@ -1,9 +1,3 @@
-// A saved churrasco is a snapshot: `itens` is what the user buys, and a formula change shipped by
-// OTA never moves it. `input` is provenance, read only by the meta line and by `recalcular`.
-// Names, units and sections are joined back from the catalog on read.
-//
-// "Recalcular zera, nunca acumula": `recalcular` replaces every line with a fresh calcularLista,
-// and no action adds to a quantity.
 import { calcularLista, linha } from './calculate';
 import { isItemId, type ItemId } from './catalog';
 import type { ChurrascoInput, ListaItem, ListaOk } from './types';
@@ -24,7 +18,6 @@ export function newSavedId(): SavedId {
 export type SavedItem = {
   readonly id: ItemId;
   readonly quantidade: number;
-  /** What the formula said at save or at the last recalcular, so an edited line can go back. */
   readonly calculado: number;
   readonly comprado: boolean;
 };
@@ -37,15 +30,10 @@ export type SavedChurrasco = {
   readonly itens: readonly SavedItem[];
 };
 
-/** Newest first. */
 export type SavedState = { readonly churrascos: readonly SavedChurrasco[] };
 
 export const EMPTY_SAVED: SavedState = { churrascos: [] };
 
-/**
- * Every action is idempotent, so a double tap or a replay converges. An action that changes
- * nothing returns the same state reference, and the store then skips the write.
- */
 export type SavedAction =
   | { type: 'create'; id: SavedId; nome: string; at: number; input: ChurrascoInput; lista: ListaOk }
   | { type: 'rename'; id: SavedId; nome: string }
@@ -139,18 +127,13 @@ export function progresso(c: SavedChurrasco): { comprados: number; total: number
 const DIAS = ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'] as const;
 const MESES = ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'] as const;
 
-/** "Churrasco de sáb., 6 dez." */
 export function nomePadrao(at: number): string {
   const d = new Date(at);
   return `Churrasco de ${DIAS[d.getDay()]}, ${d.getDate()} ${MESES[d.getMonth()]}`;
 }
 
-// File shape v1: { v: 1, churrascos: [{ id, nome, criadoEm, input, itens: [{ id, q, c, b }] }] }.
-// Parsing is tolerant per entry and per line: a bad entry is dropped, not the whole file.
-
 export const SAVED_FILE_VERSION = 1;
 
-/** `unreadable`: the file exists but is not a v1 document, so storage must keep it aside, never overwrite it. */
 export type SavedParse = { kind: 'ok'; state: SavedState } | { kind: 'missing' } | { kind: 'unreadable' };
 
 export function parseSavedFile(raw: string | null): SavedParse {

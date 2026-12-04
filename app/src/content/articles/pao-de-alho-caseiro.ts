@@ -12,7 +12,7 @@ const artigo: Receita & { slug: 'pao-de-alho-caseiro' } = {
   titulo: 'Pão de alho caseiro para churrasco',
   descricao:
     'Receita de pão de alho caseiro com pão francês, manteiga, maionese e parmesão. Na churrasqueira, no forno ou na airfryer.',
-  busca: 'como fazer pão de alho caseiro',
+  buscaAlvo: 'como fazer pão de alho caseiro',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   receita: {

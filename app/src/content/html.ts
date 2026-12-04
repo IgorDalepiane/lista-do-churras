@@ -1,5 +1,3 @@
-// Article -> static HTML for the web build. Pure strings: no DOM, no React, no JavaScript in the
-// output, and no build clock, so two builds of one commit give identical bytes.
 import { C } from '../ui/theme';
 import { inlineText, TIPO_LABEL, type Article, type Block, type Inline } from './model';
 import type { ArticleSlug } from './slugs';
@@ -11,7 +9,6 @@ export const SITE = {
   ogImage: '/og.png',
 } as const;
 
-/** The URL layout in one place. Directory form, so any static host serves it without rewrites. */
 export const paths = {
   indice: '/artigos/',
   artigo: (slug: ArticleSlug) => `/artigos/${slug}/`,
@@ -32,9 +29,16 @@ export type SiteFile = { readonly file: string; readonly body: string };
 export function siteFiles(articles: readonly Article[]): SiteFile[] {
   const problems = contentProblems(articles);
   if (problems.length) throw new Error(`content rules:\n${problems.join('\n')}`);
+  const pages = [
+    { url: paths.indice, body: indexHtml(articles) },
+    ...articles.map((a) => ({ url: paths.artigo(a.slug), body: articleHtml(a, articles) })),
+  ];
   const files: SiteFile[] = [
-    { file: paths.file(paths.indice), body: indexHtml(articles) },
-    ...articles.map((a) => ({ file: paths.file(paths.artigo(a.slug)), body: articleHtml(a, articles) })),
+    ...pages.flatMap((p) => [
+      { file: paths.file(p.url), body: p.body },
+      // EAS Hosting answers /x from x.html; without it the no-slash URL serves another page.
+      { file: `${p.url.slice(1, -1)}.html`, body: p.body },
+    ]),
     { file: 'sitemap.xml', body: sitemapXml(articles) },
     { file: 'robots.txt', body: robotsTxt() },
   ];
@@ -220,7 +224,7 @@ function articleLd(a: Article, canonical: string): object {
     cookTime: `PT${r.cozimentoMin}M`,
     totalTime: `PT${r.preparoMin + r.cozimentoMin}M`,
     recipeCuisine: 'Brasileira',
-    keywords: a.busca,
+    keywords: a.buscaAlvo,
     recipeIngredient: r.ingredientes,
     recipeInstructions: r.passos.map((text) => ({ '@type': 'HowToStep', text })),
   };

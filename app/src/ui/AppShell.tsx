@@ -1,5 +1,3 @@
-// The root under MonetizationProvider: tab content or the top pushed screen, one anchored banner
-// for every screen, and the tab bar. The only BackHandler in the app; the chain is backOutcome.
 import { useEffect } from 'react';
 import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -73,7 +71,6 @@ export function AppShell() {
   );
 }
 
-/** The top screen, skipping any that shows a churrasco no longer saved (a restored nav state). */
 export function resolveTop(stack: readonly Screen[], saved: SavedState): Screen | undefined {
   return stack.findLast((s) => !('id' in s) || findSaved(saved, s.id) !== undefined);
 }

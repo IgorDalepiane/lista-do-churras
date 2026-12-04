@@ -1,6 +1,6 @@
 {
   "name": "app",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "main": "index.ts",
   "dependencies": {
     "@expo/metro-runtime": "~57.0.17",
@@ -17,6 +17,7 @@
     "expo-secure-store": "~57.0.4",
     "expo-splash-screen": "~57.0.10",
     "expo-status-bar": "~57.0.1",
+    "expo-store-review": "~57.0.3",
     "expo-system-ui": "~57.0.4",
     "expo-updates": "~57.0.26",
     "react": "19.2.3",
@@ -41,7 +42,8 @@
     "web": "expo start --web",
     "export:web": "expo export --platform web && bun scripts/build-seo.ts dist",
     "eas:update": "bash scripts/eas-update.sh",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:web": "bun scripts/check-seo.ts dist"
   },
   "private": true
 }

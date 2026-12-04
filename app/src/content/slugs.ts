@@ -1,6 +1,3 @@
-// Slugs are URLs (/artigos/<slug>/). Add, never rename: renaming breaks inbound links.
-
-/** Generated headcount guides (pessoas.ts), keyed by slug. */
 export const PESSOAS = {
   'churrasco-para-10-pessoas': 10,
   'churrasco-para-15-pessoas': 15,
@@ -13,7 +10,6 @@ export const PESSOAS = {
 export type PessoasSlug = keyof typeof PESSOAS;
 export const PESSOAS_SLUGS = Object.keys(PESSOAS) as readonly PessoasSlug[];
 
-/** Hand-written guides and recipes, one module each under articles/. */
 export const WRITTEN = [
   'quanto-de-carne-por-pessoa',
   'quantos-kg-de-carne-para-churrasco',

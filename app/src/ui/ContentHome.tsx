@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { articlesByTipo, minutosDeLeitura, TIPO_LABEL, type Article } from '../content';
+import { openStoreListing } from '../review/askReview';
 import { nav } from '../store/stores';
 import { contentCopy } from './copy';
 import { PressScale, Segmented } from './kit';
@@ -37,6 +38,7 @@ export function ContentHome() {
         </PressScale>
       ))}
       <View style={styles.footer}>
+        <Row icon="star-outline" label={contentCopy.rate} onPress={() => void openStoreListing()} />
         <Row icon="lock-closed-outline" label={contentCopy.privacy} onPress={() => nav({ type: 'push', screen: { name: 'privacy' } })} />
       </View>
     </ScrollView>

@@ -9,7 +9,7 @@ const artigo: Guia & { slug: 'como-acender-carvao' } = {
   titulo: 'Como acender carvão na churrasqueira',
   descricao:
     'Passo a passo para acender carvão com álcool em gel, acendedor ou jornal, quanto tempo esperar a brasa e como evitar fumaça e fogo apagando.',
-  busca: 'como acender carvão na churrasqueira',
+  buscaAlvo: 'como acender carvão na churrasqueira',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [

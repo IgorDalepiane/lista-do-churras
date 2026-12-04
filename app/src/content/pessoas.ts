@@ -1,5 +1,3 @@
-// One generated guide per headcount, answering "churrasco para N pessoas quantos quilos de carne"
-// and "lista de compras churrasco N pessoas" with calcularLista's own numbers.
 import { calcularLista } from '../domain/calculate';
 import { BASE_G, HUNGER_LABEL, ITEMS, type ItemId } from '../domain/catalog';
 import { formatQty } from '../domain/format';
@@ -7,7 +5,6 @@ import type { ChurrascoInput, Hunger, ListaOk } from '../domain/types';
 import type { Block, Guia, Inline } from './model';
 import { PESSOAS, PESSOAS_SLUGS, type PessoasSlug } from './slugs';
 
-/** The stated assumptions every headcount page prints. */
 export function premissas(n: number, over: Partial<ChurrascoInput> = {}): ChurrascoInput {
   return {
     homens: Math.ceil(n / 2),
@@ -133,7 +130,7 @@ export function paginaPessoas<S extends PessoasSlug>(slug: S): Guia & { readonly
     tipo: 'guia',
     titulo: `Churrasco para ${n} pessoas: quantos kg de carne comprar`,
     descricao: `Lista de compras de churrasco para ${n} pessoas: carne por corte, carvão, sal grosso, acompanhamentos e bebida, com a conta por fome e duração.`,
-    busca: `churrasco para ${n} pessoas quantos quilos de carne`,
+    buscaAlvo: `churrasco para ${n} pessoas quantos quilos de carne`,
     publicado: '2026-12-04',
     atualizado: '2026-12-04',
     corpo,

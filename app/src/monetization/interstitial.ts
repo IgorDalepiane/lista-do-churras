@@ -32,6 +32,10 @@ export function beforeList(adsRemoved: boolean): Promise<void> {
   });
 }
 
+export function interstitialShownThisSession(): boolean {
+  return memory.adShown;
+}
+
 function getAd(): InterstitialAd {
   ad ??= InterstitialAd.createForAdRequest(
     ADS_USE_TEST_UNITS || !ADMOB_INTERSTITIAL_UNIT_ID ? TestIds.INTERSTITIAL : ADMOB_INTERSTITIAL_UNIT_ID,

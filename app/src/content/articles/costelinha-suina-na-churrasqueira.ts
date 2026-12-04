@@ -11,7 +11,7 @@ const artigo: Receita & { slug: 'costelinha-suina-na-churrasqueira' } = {
   titulo: 'Costelinha suína na churrasqueira',
   descricao:
     'Costelinha suína na churrasqueira com tempero de alho e limão, papel-alumínio para amaciar e brasa no fim para dourar. Com ou sem barbecue.',
-  busca: 'costelinha suína na churrasqueira',
+  buscaAlvo: 'costelinha suína na churrasqueira',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   receita: {

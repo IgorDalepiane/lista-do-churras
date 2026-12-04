@@ -18,7 +18,7 @@ const receita: Article = {
   tipo: 'receita',
   titulo: 'Vinagrete <simples> & rápido',
   descricao: 'Receita de vinagrete de churrasco com tomate, cebola e pimentão, pronta em quinze minutos e boa para 10 pessoas.',
-  busca: 'vinagrete',
+  buscaAlvo: 'vinagrete',
   publicado: '2026-12-01',
   atualizado: '2026-12-02',
   receita: { rendimento: '10 porções', preparoMin: 15, cozimentoMin: 0, ingredientes: ['3 tomates'], passos: ['Pique tudo.'] },
@@ -40,6 +40,15 @@ test('o build nunca escreve a política nem o app-ads.txt', () => {
   const written = files.map((f) => f.file);
   for (const f of PROTECTED_FILES) assert.ok(!written.includes(f), f);
   assert.ok(written.includes('artigos/index.html'));
+});
+
+test('cada página também responde sem a barra final', () => {
+  const byFile = new Map(files.map((f) => [f.file, f.body]));
+  const pages = [paths.indice, ...SLUGS.map((s) => paths.artigo(s))];
+  for (const p of pages) {
+    const flat = `${p.slice(1, -1)}.html`;
+    assert.equal(byFile.get(flat), byFile.get(paths.file(p)), flat);
+  }
 });
 
 test('o sitemap lista a raiz, o índice e cada artigo uma vez', () => {

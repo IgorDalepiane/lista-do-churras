@@ -1,12 +1,9 @@
-// The app's routes as data. Three tabs and one stack of pushed screens over them; the Android back
-// chain is a pure function, so AppShell's single BackHandler only performs what it returns.
 import { SLUGS, type ArticleSlug } from '../content/slugs';
 import { isSavedId, type SavedId } from '../domain/saved';
 
 export const TABS = ['calculadora', 'churrascos', 'conteudo'] as const;
 export type Tab = (typeof TABS)[number];
 
-/** A pushed screen covers the tab bar; the anchored banner stays below it. */
 export type Screen =
   | { readonly name: 'saved'; readonly id: SavedId }
   | { readonly name: 'savedEdit'; readonly id: SavedId }
@@ -18,12 +15,9 @@ export type NavState = { readonly tab: Tab; readonly stack: readonly Screen[] };
 export const INITIAL_NAV: NavState = { tab: 'calculadora', stack: [] };
 
 export type NavAction =
-  /** Tab bar tap or an article's CTA. Clears the stack. */
   | { type: 'tab'; tab: Tab }
-  /** Pushing the screen already on top is a no-op, so a double tap pushes once. */
   | { type: 'push'; screen: Screen }
   | { type: 'pop' }
-  /** After a delete: drop every screen that shows that churrasco. */
   | { type: 'forgetSaved'; id: SavedId };
 
 export function reduceNav(nav: NavState, action: NavAction): NavState {
@@ -65,10 +59,6 @@ export function screenKey(s: Screen): string {
 
 export type BackOutcome = 'dismissKeyboard' | 'pop' | 'toCalculadora' | 'wizardStep' | 'exit';
 
-/**
- * Keyboard first, because dismissing it blurs the field and that commits a quantity edit.
- * Then the pushed screen, then the other tab, then the wizard's previous step, then exit.
- */
 export function backOutcome(
   nav: NavState,
   facts: { readonly keyboardVisible: boolean; readonly wizardCanStepBack: boolean },
@@ -86,7 +76,6 @@ export function serializeNav(nav: NavState): string {
   return JSON.stringify({ v: NAV_VERSION, tab: nav.tab, stack: nav.stack });
 }
 
-/** Unknown tabs, screens and slugs are dropped. A saved id that no longer exists is AppShell's to skip. */
 export function parseNav(raw: string | null): NavState {
   if (raw === null) return INITIAL_NAV;
   let doc: unknown;

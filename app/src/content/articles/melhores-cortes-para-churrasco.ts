@@ -1,7 +1,6 @@
 import { CUTS, CUT_GROUP_LABEL, CUT_IDS, type CutGroup, type CutId } from '../../domain/catalog';
 import type { Block, Guia, Inline } from '../model';
 
-/** One entry per cut in the calculator. A new cut fails tsc here until it has a description. */
 const COMO_ASSAR: Record<CutId, readonly Inline[]> = {
   picanha: [
     'O corte mais pedido. Asse com a capa de gordura, que derrete e dá sabor. Vai inteira no espeto, dobrada em C, ou em bifes de três dedos na grelha. Fatie contra a fibra.',
@@ -44,7 +43,7 @@ const artigo: Guia & { slug: 'melhores-cortes-para-churrasco' } = {
   titulo: 'Melhores cortes para churrasco de boi e de porco',
   descricao:
     'Os melhores cortes de boi e de porco para churrasco, quais vão no espeto e quais vão na grelha, e como assar cada um sem errar o ponto.',
-  busca: 'melhores cortes para churrasco',
+  buscaAlvo: 'melhores cortes para churrasco',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [

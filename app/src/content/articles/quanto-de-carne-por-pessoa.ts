@@ -30,7 +30,6 @@ const porDuracao = HORAS.map((horas) => [
 const exemplo = conta({ homens: 6, mulheres: 5, criancas: 3 });
 const exemploMuita = conta({ homens: 6, mulheres: 5, criancas: 3, fomeHomem: 'muito' });
 const almoco = gPorPessoa('homens', { horas: 3 });
-/** "2" when 1 kg feeds a whole number of people, "cerca de 3" otherwise. */
 const pessoas = (n: number): string => (Number.isInteger(n) ? `${n}` : `cerca de ${Math.round(n)}`);
 const muitaPct = Math.round((HUNGER_MUL.muito - 1) * 100);
 
@@ -39,7 +38,7 @@ const artigo: Guia & { slug: 'quanto-de-carne-por-pessoa' } = {
   tipo: 'guia',
   titulo: 'Quanto de carne por pessoa no churrasco',
   descricao: `Quantos gramas de carne por homem, mulher e criança, e quantas pessoas 1 kg serve. Tabelas por fome e por duração do churrasco.`,
-  busca: 'quanto de carne por pessoa num churrasco',
+  buscaAlvo: 'quanto de carne por pessoa num churrasco',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [

@@ -1,6 +1,3 @@
-// One banner for the whole app, rendered once by AppShell above the tab bar, so navigation never
-// reloads it. Anchored adaptive, not the large size, so the wizard CTA keeps its room on small
-// phones. Until it loads it renders invisibly; on refusal, failure or timeout it takes no space.
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';

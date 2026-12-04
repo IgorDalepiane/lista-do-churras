@@ -1,13 +1,11 @@
 import type { Guia } from '../model';
 import { PADRAO, conta, gPorPessoa, kg, meioAMeio, qtd } from '../conta';
 
-/** Picanha and linguiça, linguiça with `pct`% of the meat. */
 const divisao = (pct: number) => ({
   corteIds: ['picanha' as const, 'linguica' as const],
   percentuais: { picanha: 100 - pct, linguica: pct },
 });
 
-/** Grams of linguiça per person of one group, from 100 people. */
 function gLinguica(grupo: 'homens' | 'mulheres', pct: number): number {
   const l = conta({ ...(grupo === 'homens' ? { homens: 100 } : { mulheres: 100 }), ...divisao(pct) });
   return Math.round((qtd(l, 'linguica') * 1000) / 100);
@@ -26,7 +24,7 @@ const artigo: Guia & { slug: 'quanto-de-linguica-por-pessoa' } = {
   titulo: 'Quanto de linguiça por pessoa no churrasco',
   descricao:
     'Quantos gramas de linguiça por pessoa e quantos kg para 10, 20, 30 ou 50 pessoas, contando a linguiça dentro do total de carne.',
-  busca: 'quanto de linguiça por pessoa churrasco',
+  buscaAlvo: 'quanto de linguiça por pessoa churrasco',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [
