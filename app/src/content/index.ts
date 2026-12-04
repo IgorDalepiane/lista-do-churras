@@ -22,7 +22,6 @@ export { inlineText, TIPO_LABEL } from './model';
 export type { ArticleSlug } from './slugs';
 export { SLUGS } from './slugs';
 
-/** tsc requires every slug, and each value's slug must equal its key. */
 export const ARTICLES: { readonly [S in ArticleSlug]: Article & { readonly slug: S } } = {
   'quanto-de-carne-por-pessoa': quantoDeCarnePorPessoa,
   'quantos-kg-de-carne-para-churrasco': quantosKgDeCarneParaChurrasco,
@@ -52,7 +51,6 @@ export function getArticle(slug: ArticleSlug): Article {
   return ARTICLES[slug];
 }
 
-/** Guias, then receitas; newest `atualizado` first, then by title. */
 export function articlesByTipo(): { tipo: Article['tipo']; artigos: Article[] }[] {
   const all: Article[] = Object.values(ARTICLES);
   return (['guia', 'receita'] as const)

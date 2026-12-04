@@ -7,7 +7,6 @@ const comFarofa = { acompanhamentoIds: ['farofa' as const] };
 const gPorPessoa = Math.round(porPessoa('farofa', comFarofa) * 1000);
 const pessoas = Math.floor(RENDE_G / gPorPessoa);
 
-/** Flour to buy for `farofaKg` of farofa, rounded up to whole 500 g packs. */
 const farinhaKg = (farofaKg: number): number => Math.ceil((farofaKg * 1000 * FARINHA_G) / RENDE_G / 500) * 0.5;
 
 const PESSOAS = [10, 20, 30, 50, 100] as const;
@@ -22,7 +21,7 @@ const artigo: Receita & { slug: 'farofa-de-churrasco' } = {
   titulo: 'Farofa de churrasco com bacon',
   descricao:
     'Receita de farofa de churrasco simples com bacon, cebola e manteiga, soltinha e dourada, e quanto fazer para 20, 30, 50 ou 100 pessoas.',
-  busca: 'farofa para churrasco simples',
+  buscaAlvo: 'farofa para churrasco simples',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   receita: {

@@ -2,18 +2,17 @@ import { BASE_G } from '../../domain/catalog';
 import type { Guia } from '../model';
 import { PADRAO, conta, kg, mostra, num, qtd } from '../conta';
 
-/** Men at fome média, 4 h, closest to the target kg of meat. The row shows the real total. */
-function paraCarne(alvoKg: number) {
+function listaPertoDeKgCarne(alvoKg: number) {
   return conta({ homens: Math.round((alvoKg * 1000) / BASE_G.homem) });
 }
 
 const ALVOS = [5, 10, 12, 15, 20, 25, 30, 50] as const;
 const tabela = ALVOS.map((alvo) => {
-  const l = paraCarne(alvo);
+  const l = listaPertoDeKgCarne(alvo);
   return [kg(l.carneKg), mostra(l, 'carvao')];
 });
 
-const grande = paraCarne(50);
+const grande = listaPertoDeKgCarne(50);
 const razao = qtd(grande, 'carvao') / grande.carneKg;
 
 const pequeno = conta({ homens: 2, mulheres: 2 });
@@ -28,7 +27,7 @@ const artigo: Guia & { slug: 'quanto-de-carvao-para-churrasco' } = {
   titulo: 'Quanto de carvão para churrasco: tabela por kg',
   descricao:
     'Quantos kg de carvão para assar 10, 12, 20 ou 25 kg de carne, o mínimo para grupos pequenos e quanto a mais comprar quando o churrasco é longo.',
-  busca: 'quanto de carvão para assar 10 kg de carne',
+  buscaAlvo: 'quanto de carvão para assar 10 kg de carne',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [
@@ -85,7 +84,7 @@ const artigo: Guia & { slug: 'quanto-de-carvao-para-churrasco' } = {
       items: [
         {
           q: 'Quanto de carvão para assar 20 kg de carne?',
-          a: [`Em ${PADRAO.horas} horas de churrasco, ${mostra(paraCarne(20), 'carvao')}.`],
+          a: [`Em ${PADRAO.horas} horas de churrasco, ${mostra(listaPertoDeKgCarne(20), 'carvao')}.`],
         },
         {
           q: 'Quanto de carvão colocar na churrasqueira de uma vez?',

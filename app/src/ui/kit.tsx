@@ -295,7 +295,6 @@ export function Counter({
   );
 }
 
-/** Header of a pushed screen: back arrow, title, optional trailing action. */
 export function ScreenHeader({ title, onBack, right }: { title: string; onBack: () => void; right?: ReactNode }) {
   return (
     <View style={styles.header}>

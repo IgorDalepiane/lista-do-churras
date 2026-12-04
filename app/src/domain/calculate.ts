@@ -91,7 +91,6 @@ export function salGrossoKg(carneKg: number): number {
 
 type SoftDrink = 'refrigerante' | 'suco';
 
-/** Picking juice next to soda divides the non-drinkers' volume instead of adding to it. */
 export function semAlcool(
   nonDrinkers: number,
   hours: number,

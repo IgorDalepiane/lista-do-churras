@@ -29,7 +29,7 @@ const artigo: Guia & { slug: 'churrasco-barato' } = {
   titulo: 'Churrasco barato: onde economizar sem faltar carne',
   descricao:
     'Como fazer um churrasco barato para 10 ou 20 pessoas. Compre a carne certa, troque cortes, ajuste a bebida e saiba o que cortar primeiro.',
-  busca: 'churrasco barato para 10 pessoas',
+  buscaAlvo: 'churrasco barato para 10 pessoas',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [

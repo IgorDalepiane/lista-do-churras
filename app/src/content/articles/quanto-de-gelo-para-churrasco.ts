@@ -13,7 +13,7 @@ const artigo: Guia & { slug: 'quanto-de-gelo-para-churrasco' } = {
   titulo: 'Quanto de gelo para churrasco por pessoa',
   descricao:
     'Quantos kg de gelo comprar para 10, 20, 30, 50 ou 100 pessoas, e como fazer o gelo durar mais na caixa térmica até o fim do churrasco.',
-  busca: 'quanto de gelo para churrasco',
+  buscaAlvo: 'quanto de gelo para churrasco',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [

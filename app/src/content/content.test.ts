@@ -18,7 +18,7 @@ const receita: Article = {
   tipo: 'receita',
   titulo: 'Vinagrete <simples> & rápido',
   descricao: 'Receita de vinagrete de churrasco com tomate, cebola e pimentão, pronta em quinze minutos e boa para 10 pessoas.',
-  busca: 'vinagrete',
+  buscaAlvo: 'vinagrete',
   publicado: '2026-12-01',
   atualizado: '2026-12-02',
   receita: { rendimento: '10 porções', preparoMin: 15, cozimentoMin: 0, ingredientes: ['3 tomates'], passos: ['Pique tudo.'] },

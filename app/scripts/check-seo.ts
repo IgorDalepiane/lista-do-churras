@@ -1,6 +1,4 @@
 /// <reference types="node" />
-// Checks a finished web export: the privacy SPA and app-ads.txt are intact, and every static
-// article page, the index, the sitemap and robots.txt are in place. Exits 1 with each problem.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SLUGS } from '../src/content';

@@ -1,5 +1,3 @@
-// When to ask for a Play rating: only after the app helped (a save, a share, a finished
-// checklist), rate-limited on top of Google's own quota, and never right after a full-screen ad.
 export type ReviewMemory = {
   readonly firstSeenAt: number;
   readonly successes: number;
@@ -16,7 +14,6 @@ export const REVIEW_RULES = {
   maxPrompts: 3,
 } as const;
 
-/** Counts the success, then asks only if every rule passes. */
 export function decideReview(
   memory: ReviewMemory,
   facts: { readonly now: number; readonly interstitialShownThisSession: boolean },

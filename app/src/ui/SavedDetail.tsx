@@ -1,5 +1,3 @@
-// The shopping checklist. Ticks are absolute (setComprado with the value shown), so a replayed
-// tap converges instead of flipping twice.
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Alert, ScrollView, Share, StyleSheet, Text, View } from 'react-native';

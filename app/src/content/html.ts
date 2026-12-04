@@ -1,5 +1,3 @@
-// Article -> static HTML for the web build. Pure strings: no DOM, no React, no JavaScript in the
-// output, and no build clock, so two builds of one commit give identical bytes.
 import { C } from '../ui/theme';
 import { inlineText, TIPO_LABEL, type Article, type Block, type Inline } from './model';
 import type { ArticleSlug } from './slugs';
@@ -11,7 +9,6 @@ export const SITE = {
   ogImage: '/og.png',
 } as const;
 
-/** The URL layout in one place. Directory form, so any static host serves it without rewrites. */
 export const paths = {
   indice: '/artigos/',
   artigo: (slug: ArticleSlug) => `/artigos/${slug}/`,
@@ -220,7 +217,7 @@ function articleLd(a: Article, canonical: string): object {
     cookTime: `PT${r.cozimentoMin}M`,
     totalTime: `PT${r.preparoMin + r.cozimentoMin}M`,
     recipeCuisine: 'Brasileira',
-    keywords: a.busca,
+    keywords: a.buscaAlvo,
     recipeIngredient: r.ingredientes,
     recipeInstructions: r.passos.map((text) => ({ '@type': 'HowToStep', text })),
   };

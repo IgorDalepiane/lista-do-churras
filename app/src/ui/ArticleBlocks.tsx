@@ -1,4 +1,3 @@
-// The native mirror of content/html.ts: both switch exhaustively on Block['t'].
 import { StyleSheet, Text, View } from 'react-native';
 import type { Block, Inline } from '../content';
 import { nav } from '../store/stores';

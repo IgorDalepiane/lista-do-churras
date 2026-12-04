@@ -28,7 +28,7 @@ const artigo: Guia & { slug: 'quantos-kg-de-carne-para-churrasco' } = {
   titulo: 'Quantos kg de carne para churrasco: tabela',
   descricao:
     'Tabela de quilos de carne para 6, 10, 15, 20, 30, 50 e 100 pessoas, com homens, mulheres e crianças, fome e duração do churrasco.',
-  busca: 'quantos kg de carne para 20 pessoas',
+  buscaAlvo: 'quantos kg de carne para 20 pessoas',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [

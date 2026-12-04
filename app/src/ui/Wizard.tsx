@@ -78,7 +78,6 @@ export function Wizard() {
   const steps = stepsFor(a);
   const stepIndex = steps.indexOf(step);
   const progress = (stepIndex + 1) / steps.length;
-  // Back can come from the shell's hardware handler, so the slide direction follows the step index.
   const lastIndex = useRef(stepIndex);
   const direction = stepIndex < lastIndex.current ? 'back' : 'forward';
   useEffect(() => {

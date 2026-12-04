@@ -20,7 +20,6 @@ export type ChurrascoInput = {
   incluirAgua: boolean;
 };
 
-/** A list line. nome, unidade and secao always come from ITEMS[id]; build one with `linha`. */
 export type ListaItem = {
   readonly id: ItemId;
   readonly nome: string;

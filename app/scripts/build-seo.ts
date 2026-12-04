@@ -1,6 +1,4 @@
 /// <reference types="node" />
-// Runs after `expo export --platform web`. Adds the static article pages next to the privacy SPA
-// and never touches the files the web root must keep (see PROTECTED_FILES).
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { ARTICLES } from '../src/content';

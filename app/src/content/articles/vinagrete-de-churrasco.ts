@@ -2,7 +2,6 @@ import type { Receita } from '../model';
 import { conta, mostra, porPessoa, qtd } from '../conta';
 
 const RENDE_G = 750;
-/** A tablespoon of vinagrete, drained. */
 const COLHER_SOPA_G = 15;
 const comVinagrete = { acompanhamentoIds: ['vinagrete' as const] };
 const gPorPessoa = Math.round(porPessoa('vinagrete', comVinagrete) * 1000);
@@ -20,7 +19,7 @@ const artigo: Receita & { slug: 'vinagrete-de-churrasco' } = {
   titulo: 'Vinagrete de churrasco simples',
   descricao:
     'Receita de vinagrete simples com tomate, cebola, pimentão e cheiro-verde, que não fica aguado, e quanto fazer para 10, 20 ou 50 pessoas.',
-  busca: 'vinagrete receita',
+  buscaAlvo: 'vinagrete receita',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   receita: {

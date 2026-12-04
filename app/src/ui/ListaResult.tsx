@@ -1,4 +1,3 @@
-// The `lista` step: hero, grouped lines, the remove-ads card, and the list actions.
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Share, StyleSheet, Text, View } from 'react-native';
@@ -124,7 +123,6 @@ export function ListaResult({ input, lista, onRestart }: { input: ChurrascoInput
   );
 }
 
-/** Same answers, same key: the button offers to open the churrasco saved from them. */
 export function inputKey(input: ChurrascoInput): string {
   return JSON.stringify(input);
 }

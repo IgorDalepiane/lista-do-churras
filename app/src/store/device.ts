@@ -8,7 +8,6 @@ type FileKey = 'saved_churrascos';
 
 export type KvCodec<S> = { parse(raw: string | null): S; serialize(state: S): string };
 
-/** A small value in SecureStore (keystore-encrypted). Loads synchronously because the first render needs it. */
 export function kvSlot<S>(key: Exclude<StorageKey, FileKey>, codec: KvCodec<S>): DeviceSlot<S> {
   return {
     load() {
@@ -31,12 +30,6 @@ export type FileCodec<S> = {
   empty: S;
 };
 
-/**
- * A JSON document in the app's documents folder, for data that grows past what SecureStore
- * should hold. A write goes to a temp file that is then moved over the old one, so a crash leaves
- * either the old document or the new one. A document that cannot be read is never overwritten:
- * an unreadable one is moved aside first, and a failed read blocks writes for the session.
- */
 export function fileSlot<S>(key: FileKey, codec: FileCodec<S>): DeviceSlot<S> {
   const doc = () => new File(Paths.document, `${key}.json`);
   let writable = true;

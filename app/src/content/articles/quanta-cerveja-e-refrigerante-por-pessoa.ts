@@ -43,7 +43,7 @@ const artigo: Guia & { slug: 'quanta-cerveja-e-refrigerante-por-pessoa' } = {
   titulo: 'Quanta cerveja e refrigerante por pessoa',
   descricao:
     'Litros e latas de cerveja por pessoa que bebe, refrigerante e suco para quem não bebe e água para todos. Tabela por duração do churrasco.',
-  busca: 'quanto de cerveja por pessoa churrasco',
+  buscaAlvo: 'quanto de cerveja por pessoa churrasco',
   publicado: '2026-12-04',
   atualizado: '2026-12-04',
   corpo: [

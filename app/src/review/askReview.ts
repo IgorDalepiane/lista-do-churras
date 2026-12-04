@@ -10,7 +10,6 @@ const memorySlot = kvSlot('review_prompt', {
   serialize: serializeReviewMemory,
 });
 
-/** Call after the app helped. Fire and forget: never throws, never blocks a tap. */
 export async function reviewAfterSuccess(): Promise<void> {
   try {
     const d = decideReview(memorySlot.load(), { now: Date.now(), interstitialShownThisSession: interstitialShownThisSession() });

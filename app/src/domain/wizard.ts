@@ -67,7 +67,6 @@ export function stepsFor(answers: WizardAnswers): StepId[] {
   });
 }
 
-/** The previous step, or the same state when the wizard is already on its first step. */
 export function stepBack(w: WizardState): WizardState {
   const steps = stepsFor(w.answers);
   const step = steps[Math.max(steps.indexOf(w.step) - 1, 0)];
@@ -131,13 +130,8 @@ export function parseSavedWizard(raw: string | null): WizardState {
   return { answers, step: resolveStep(answers, typeof saved.step === 'string' ? saved.step : null) };
 }
 
-/** Fields added after a saved churrasco was written get a default here, by name. */
 const LATER_INPUT_FIELDS: Partial<WizardAnswers> = { incluirSuco: false };
 
-/**
- * A saved churrasco's stored input. Unlike wizard answers it must be complete: a missing or
- * invalid field drops the entry instead of borrowing a wizard default.
- */
 export function parseChurrascoInput(raw: unknown): ChurrascoInput | undefined {
   if (!isRecord(raw)) return undefined;
   const a = parseFields(raw, (k) => LATER_INPUT_FIELDS[k]);

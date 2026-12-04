@@ -1,5 +1,3 @@
-// No draft and no Save button: each field commits on blur. Android back with the keyboard open
-// dismisses it first (backOutcome), which blurs the field, so back never drops an edit.
 import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { formatNum, formatQty, parseQuantidade } from '../domain/format';
@@ -41,7 +39,6 @@ export function SavedEdit({ screen }: { screen: { name: 'savedEdit'; id: SavedId
   );
 }
 
-/** Keyed by the stored quantity, so a commit or a recalcular resets the field's text. */
 function QtyRow({ line, onCommit }: { line: SavedLine; onCommit: (q: number) => void }) {
   const [text, setText] = useState(formatNum(line.quantidade, line.unidade));
   const commit = () => {
