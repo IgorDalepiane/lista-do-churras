@@ -32,6 +32,9 @@ export const cta = {
   seeLista: 'Ver a lista',
   copy: 'Copiar lista',
   copied: 'Copiado',
+  save: 'Salvar churrasco',
+  openSaved: 'Abrir em Meus churrascos',
+  share: 'Compartilhar',
   startOver: 'Começar de novo',
 };
 
@@ -40,6 +43,33 @@ export const tabsCopy = {
   churrascos: 'Churrascos',
   conteudo: 'Conteúdo',
 } as const;
+
+export const savedCopy = {
+  listTitle: 'Meus churrascos',
+  emptyTitle: 'Nenhum churrasco salvo',
+  emptyBody: 'Faça a conta na Calculadora e toque em Salvar churrasco. A lista fica aqui para marcar no mercado.',
+  emptyCta: 'Fazer a conta',
+  carne: (kg: string) => `${kg} de carne`,
+  progress: (done: number, total: number) => `${done} de ${total} comprados`,
+  edited: 'editado',
+  editQty: 'Editar quantidades',
+  uncheckAll: 'Desmarcar tudo',
+  rename: 'Renomear',
+  remove: 'Excluir',
+  removeTitle: 'Excluir este churrasco?',
+  removeBody: 'A lista e os itens marcados somem deste aparelho.',
+  cancel: 'Cancelar',
+  editTitle: 'Editar quantidades',
+  editHint: 'Mude o que for comprar. Zero tira o item da compra.',
+  backTo: (qty: string) => `Voltar para ${qty}`,
+  recalc: 'Refazer a conta',
+  recalcTitle: 'Refazer a conta?',
+  recalcBody: 'As quantidades editadas e os itens marcados voltam ao cálculo.',
+  recalcConfirm: 'Refazer',
+  nameTitleSave: 'Nome do churrasco',
+  nameTitleRename: 'Renomear churrasco',
+  nameConfirm: 'Salvar',
+};
 
 export const restartCopy = {
   title: 'Começar de novo?',
