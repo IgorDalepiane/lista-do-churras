@@ -34,12 +34,13 @@
   },
   "scripts": {
     "start": "expo start --dev-client",
-    "test": "tsx --test src/domain/*.test.ts src/monetization/*.test.ts",
+    "test": "tsx --test src/*.test.ts src/*/*.test.ts",
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
     "export:web": "expo export --platform web",
-    "eas:update": "bash scripts/eas-update.sh"
+    "eas:update": "bash scripts/eas-update.sh",
+    "typecheck": "tsc --noEmit"
   },
   "private": true
 }

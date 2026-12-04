@@ -18,7 +18,16 @@ import { calcularLista, equalPercents, rebalancePercents } from '../domain/calcu
 import { CUTS, HUNGER_LABEL, SIDES } from '../domain/catalog';
 import { formatQty, groupItens, listaTexto, SECAO_LABEL } from '../domain/format';
 import type { CutId, Hunger, SideId } from '../domain/types';
-import { canAdvance, INITIAL_WIZARD, reconcile, stepsFor, toChurrascoInput, type WizardAnswers } from '../domain/wizard';
+import {
+  canAdvance,
+  INITIAL_WIZARD,
+  parseSavedWizard,
+  reconcile,
+  serializeWizard,
+  stepsFor,
+  toChurrascoInput,
+  type WizardAnswers,
+} from '../domain/wizard';
 import { AdSlot } from '../monetization/AdSlot';
 import { beforeList } from '../monetization/interstitial';
 import { useMonetization } from '../monetization/MonetizationProvider';
@@ -47,7 +56,7 @@ import {
   useReduceMotion,
 } from './motion';
 import { PrivacyPolicy } from './PrivacyPolicy';
-import { loadProgress, saveProgress } from './progress';
+import { kvSlot } from '../store/device';
 import { C, TILE } from './theme';
 
 const HUNGER_OPTS = (['pouco', 'medio', 'muito'] as Hunger[]).map((id) => ({
@@ -63,9 +72,11 @@ const HOUR_PRESETS = [
   { h: 12, tag: 'Virada' },
 ];
 
+const wizardSlot = kvSlot('wizard_progress', { parse: parseSavedWizard, serialize: serializeWizard });
+
 export function Wizard() {
-  const [wizard, setWizard] = useState(loadProgress);
-  useEffect(() => saveProgress(wizard), [wizard]);
+  const [wizard, setWizard] = useState(wizardSlot.load);
+  useEffect(() => wizardSlot.save(wizard), [wizard]);
   const { answers: a, step } = wizard;
   const [copied, setCopied] = useState(false);
   const [showPrivacy, setShowPrivacy] = useState(false);

@@ -1,7 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { adsCopy } from '../ui/copy';
 import { IapBridge } from './IapBridge';
-import { loadAdsRemoved, saveAdsRemoved } from './entitlement';
+import { adsRemovedSlot } from './entitlement';
 
 type Actions = {
   purchase: () => Promise<void>;
@@ -33,7 +33,7 @@ export function useMonetization(): Monetization {
 }
 
 export function MonetizationProvider({ children }: { children: ReactNode }) {
-  const [adsRemoved, setAdsRemoved] = useState(false);
+  const [adsRemoved, setAdsRemoved] = useState(adsRemovedSlot.load);
   const [priceLabel, setPriceLabel] = useState(adsCopy.defaultPrice);
   const [busy, setBusy] = useState(false);
   const actions = useRef<Actions>({
@@ -41,13 +41,9 @@ export function MonetizationProvider({ children }: { children: ReactNode }) {
     restore: async () => {},
   });
 
-  useEffect(() => {
-    loadAdsRemoved().then(setAdsRemoved);
-  }, []);
-
   const grant = useCallback(async () => {
     setAdsRemoved(true);
-    await saveAdsRemoved(true);
+    adsRemovedSlot.save(true);
   }, []);
 
   const register = useCallback((next: Actions) => {
