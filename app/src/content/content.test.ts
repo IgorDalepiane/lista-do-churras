@@ -32,7 +32,7 @@ test('cada artigo vira uma página completa sem JavaScript', () => {
     assert.equal(count(html, /rel="canonical"/g), 1, a.slug);
     assert.ok(html.includes(`<link rel="canonical" href="${SITE.origin}${paths.artigo(a.slug)}">`), a.slug);
     assert.ok(!/<script(?![^>]*application\/ld\+json)/.test(html), `${a.slug} has a script that is not JSON-LD`);
-    assert.deepEqual(jsonLd(html).map((o) => o['@type']).slice(0, 2), ['Article', 'BreadcrumbList'], a.slug);
+    assert.deepEqual(jsonLd(html).map((o) => o['@type']).slice(0, 2), [a.tipo === 'guia' ? 'Article' : 'Recipe', 'BreadcrumbList'], a.slug);
   }
 });
 

@@ -13,6 +13,25 @@ export const PESSOAS = {
 export type PessoasSlug = keyof typeof PESSOAS;
 export const PESSOAS_SLUGS = Object.keys(PESSOAS) as readonly PessoasSlug[];
 
-export type ArticleSlug = PessoasSlug;
+/** Hand-written guides and recipes, one module each under articles/. */
+export const WRITTEN = [
+  'quanto-de-carne-por-pessoa',
+  'quantos-kg-de-carne-para-churrasco',
+  'quanto-de-carvao-para-churrasco',
+  'quanta-cerveja-e-refrigerante-por-pessoa',
+  'quanto-de-gelo-para-churrasco',
+  'quanto-de-linguica-por-pessoa',
+  'melhores-cortes-para-churrasco',
+  'lista-de-compras-churrasco',
+  'churrasco-barato',
+  'como-acender-carvao',
+  'como-salgar-carne-com-sal-grosso',
+  'pao-de-alho-caseiro',
+  'vinagrete-de-churrasco',
+  'farofa-de-churrasco',
+  'costelinha-suina-na-churrasqueira',
+] as const;
 
-export const SLUGS: readonly ArticleSlug[] = [...PESSOAS_SLUGS];
+export type ArticleSlug = (typeof WRITTEN)[number] | PessoasSlug;
+
+export const SLUGS: readonly ArticleSlug[] = [...WRITTEN, ...PESSOAS_SLUGS];
