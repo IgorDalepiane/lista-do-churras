@@ -73,7 +73,6 @@ export function ListaResult({ input, lista, onRestart }: { input: ChurrascoInput
         priceLabel={monetization.priceLabel}
         busy={monetization.busy}
         onRemoveAds={() => void monetization.removeAds()}
-        onRestore={() => void monetization.restore()}
       />
       <CtaPressable
         enabled

@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { adsCopy } from '../ui/copy';
 import { PressScale } from '../ui/kit';
 import { C } from '../ui/theme';
@@ -8,10 +8,9 @@ export type PayProps = {
   priceLabel: string;
   busy: boolean;
   onRemoveAds: () => void;
-  onRestore: () => void;
 };
 
-export function PaywallCard({ priceLabel, busy, onRemoveAds, onRestore }: PayProps) {
+export function PaywallCard({ priceLabel, busy, onRemoveAds }: PayProps) {
   return (
     <View style={styles.card} accessibilityLabel={adsCopy.title}>
       <Text style={styles.kicker}>{adsCopy.kicker}</Text>
@@ -31,14 +30,6 @@ export function PaywallCard({ priceLabel, busy, onRemoveAds, onRestore }: PayPro
       >
         <Text style={styles.buyTxt}>{adsCopy.buy}</Text>
       </PressScale>
-      <Pressable
-        onPress={onRestore}
-        disabled={busy}
-        style={styles.restore}
-        accessibilityRole="button"
-      >
-        <Text style={styles.restoreTxt}>{adsCopy.restore}</Text>
-      </Pressable>
     </View>
   );
 }
@@ -74,6 +65,4 @@ const styles = StyleSheet.create({
   },
   buyOff: { backgroundColor: C.ctaOff },
   buyTxt: { color: C.card, fontWeight: '800', fontSize: 19 },
-  restore: { marginTop: 6, marginBottom: -8, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  restoreTxt: { color: C.accent, fontWeight: '700', fontSize: 14 },
 });

@@ -1,12 +1,15 @@
-import { useEffect } from 'react';
-import { useIAP } from 'expo-iap';
+import { useCallback, useEffect } from 'react';
+import { AppState } from 'react-native';
+import { useIAP, type Purchase } from 'expo-iap';
 import { IAP_PRODUCT_ID } from './runtime';
 
 export type IapBridgeProps = {
   grant: () => Promise<void>;
   setPriceLabel: (label: string) => void;
-  register: (actions: { purchase: () => Promise<void>; restore: () => Promise<void> }) => void;
+  register: (purchase: () => Promise<void>) => void;
 };
+
+const owned = (p: Purchase) => p.productId === IAP_PRODUCT_ID && p.purchaseState === 'purchased';
 
 export function IapBridge({ grant, setPriceLabel, register }: IapBridgeProps) {
   const {
@@ -16,20 +19,30 @@ export function IapBridge({ grant, setPriceLabel, register }: IapBridgeProps) {
     fetchProducts,
     requestPurchase,
     finishTransaction,
-    restorePurchases,
     getAvailablePurchases,
-  } = useIAP({
-    onPurchaseSuccess: async (purchase) => {
-      if (purchase.productId !== IAP_PRODUCT_ID) return;
-      await finishTransaction({ purchase, isConsumable: false });
+  } = useIAP({ onPurchaseSuccess: (p) => void settle(p) });
+
+  // Google refunds a purchase left unacknowledged for 3 days, so a purchase
+  // found by the query is finished here too, not only in the purchase callback.
+  const settle = useCallback(
+    async (p: Purchase) => {
+      if (!owned(p)) return;
+      if (!('isAcknowledgedAndroid' in p && p.isAcknowledgedAndroid)) {
+        await finishTransaction({ purchase: p, isConsumable: false });
+      }
       await grant();
     },
-  });
+    [finishTransaction, grant],
+  );
 
   useEffect(() => {
     if (!connected) return;
     void fetchProducts({ skus: [IAP_PRODUCT_ID], type: 'in-app' });
     void getAvailablePurchases();
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') void getAvailablePurchases();
+    });
+    return () => sub.remove();
   }, [connected, fetchProducts, getAvailablePurchases]);
 
   useEffect(() => {
@@ -38,28 +51,21 @@ export function IapBridge({ grant, setPriceLabel, register }: IapBridgeProps) {
   }, [products, setPriceLabel]);
 
   useEffect(() => {
-    if (availablePurchases.some((p) => p.productId === IAP_PRODUCT_ID)) {
-      void grant();
-    }
-  }, [availablePurchases, grant]);
+    const p = availablePurchases.find(owned);
+    if (p) void settle(p);
+  }, [availablePurchases, settle]);
 
   useEffect(() => {
-    register({
-      purchase: async () => {
-        await requestPurchase({
-          request: {
-            apple: { sku: IAP_PRODUCT_ID },
-            google: { skus: [IAP_PRODUCT_ID] },
-          },
-          type: 'in-app',
-        });
-      },
-      restore: async () => {
-        await restorePurchases();
-        await getAvailablePurchases();
-      },
+    register(async () => {
+      await requestPurchase({
+        request: {
+          apple: { sku: IAP_PRODUCT_ID },
+          google: { skus: [IAP_PRODUCT_ID] },
+        },
+        type: 'in-app',
+      });
     });
-  }, [register, requestPurchase, restorePurchases, getAvailablePurchases]);
+  }, [register, requestPurchase]);
 
   return null;
 }
