@@ -116,6 +116,8 @@ export const beer = {
 export const split = {
   reset: 'Dividir por igual',
   total: (kg: string) => `${kg} no total`,
+  less: (nome: string) => `Menos ${nome.toLowerCase()}`,
+  more: (nome: string) => `Mais ${nome.toLowerCase()}`,
 };
 
 export const listaCopy = {

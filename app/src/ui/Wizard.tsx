@@ -58,6 +58,8 @@ const HUNGER_OPTS = (['pouco', 'medio', 'muito'] as Hunger[]).map((id) => ({
   label: HUNGER_LABEL[id],
 }));
 
+const SPLIT_STEP = 5;
+
 const HOUR_PRESETS = [
   { h: 3, tag: 'Almoço' },
   { h: 4, tag: 'Tarde' },
@@ -305,36 +307,16 @@ export function Wizard() {
             {step === 'partilha' && (
               <Screen title={titles.partilha} sub={lista.ok ? split.total(formatQty(lista.carneKg, 'kg')) : undefined}>
                 {a.corteIds.map((id) => {
-                  const nome = CUTS[id].nome;
                   const pct = a.percentuais[id] ?? 0;
-                  const kg = lista.ok ? lista.itens.find((i) => i.id === id)?.quantidade : undefined;
                   return (
-                    <View key={id} style={styles.splitCard}>
-                      <View style={styles.splitIcon}>
-                        <ItemIcon id={id} size={22} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.splitName}>{nome}</Text>
-                        {kg != null ? <Text style={styles.splitKg}>{formatQty(kg, 'kg')}</Text> : null}
-                      </View>
-                      <View style={styles.splitRow}>
-                        <PressScale
-                          haptic="light"
-                          style={styles.roundBtn}
-                          onPress={() => edit({ percentuais: rebalancePercents(a.corteIds, a.percentuais, id, pct - 5) })}
-                        >
-                          <Text style={styles.roundBtnTxt}>−</Text>
-                        </PressScale>
-                        <Text style={styles.splitPct}>{Math.round(pct)}%</Text>
-                        <PressScale
-                          haptic="light"
-                          style={styles.roundBtn}
-                          onPress={() => edit({ percentuais: rebalancePercents(a.corteIds, a.percentuais, id, pct + 5) })}
-                        >
-                          <Text style={styles.roundBtnTxt}>+</Text>
-                        </PressScale>
-                      </View>
-                    </View>
+                    <SplitCard
+                      key={id}
+                      id={id}
+                      pct={pct}
+                      kg={lista.ok ? lista.itens.find((i) => i.id === id)?.quantidade : undefined}
+                      reduceMotion={reduceMotion}
+                      onStep={(delta) => edit({ percentuais: rebalancePercents(a.corteIds, a.percentuais, id, pct + delta) })}
+                    />
                   );
                 })}
                 <PressScale
@@ -383,6 +365,69 @@ function ProgressFill({ progress, reduceMotion }: { progress: number; reduceMoti
   }));
 
   return <Animated.View style={[styles.progressFill, style]} />;
+}
+
+function SplitCard({
+  id,
+  pct,
+  kg,
+  reduceMotion,
+  onStep,
+}: {
+  id: CutId;
+  pct: number;
+  kg: number | undefined;
+  reduceMotion: boolean;
+  onStep: (delta: number) => void;
+}) {
+  const nome = CUTS[id].nome;
+  const share = useSharedValue(pct);
+
+  useEffect(() => {
+    share.value = reduceMotion ? pct : withTiming(pct, { duration: stepMs, easing: easeOut });
+  }, [share, pct, reduceMotion]);
+
+  const fill = useAnimatedStyle(() => ({ width: `${Math.min(100, Math.max(0, share.value))}%` }));
+
+  return (
+    <View style={styles.splitCard}>
+      <View style={styles.splitHead}>
+        <View style={styles.splitIcon}>
+          <ItemIcon id={id} size={22} />
+        </View>
+        <Text style={styles.splitName} numberOfLines={2}>
+          {nome}
+        </Text>
+        {kg != null ? <Text style={styles.splitKg}>{formatQty(kg, 'kg')}</Text> : null}
+      </View>
+      <View style={styles.splitControls}>
+        <View style={styles.splitTrack}>
+          <Animated.View style={[styles.splitFill, fill]} />
+        </View>
+        <PressScale
+          haptic="light"
+          style={styles.stepBtn}
+          hitSlop={4}
+          onPress={() => onStep(-SPLIT_STEP)}
+          accessibilityRole="button"
+          accessibilityLabel={split.less(nome)}
+        >
+          <Text style={styles.stepBtnTxt}>−</Text>
+        </PressScale>
+        <Text style={styles.splitPct}>{Math.round(pct)}%</Text>
+        <PressScale
+          haptic="light"
+          style={styles.stepBtn}
+          hitSlop={4}
+          onPress={() => onStep(SPLIT_STEP)}
+          accessibilityRole="button"
+          accessibilityLabel={split.more(nome)}
+        >
+          <Text style={styles.stepBtnTxt}>+</Text>
+        </PressScale>
+      </View>
+    </View>
+  );
 }
 
 function PeopleRow({
@@ -507,11 +552,13 @@ const styles = StyleSheet.create({
   splitCard: {
     backgroundColor: C.card,
     borderRadius: 20,
-    padding: 16,
+    paddingTop: 14,
+    paddingBottom: 12,
+    paddingHorizontal: 16,
     marginBottom: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
+    gap: 10,
   },
+  splitHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   splitIcon: {
     width: 36,
     height: 36,
@@ -519,21 +566,22 @@ const styles = StyleSheet.create({
     backgroundColor: C.bg,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 10,
   },
-  splitName: { color: C.ink, fontWeight: '700', fontSize: 16 },
-  splitKg: { color: C.muted, marginTop: 4, fontWeight: '600' },
-  splitRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  splitPct: { width: 52, textAlign: 'center', fontWeight: '800', fontSize: 18, color: C.ink },
-  roundBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+  splitName: { flex: 1, color: C.ink, fontWeight: '700', fontSize: 16 },
+  splitKg: { color: C.ink, fontWeight: '800', fontSize: 16 },
+  splitControls: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  splitTrack: { flex: 1, height: 8, borderRadius: 99, backgroundColor: C.line, overflow: 'hidden', marginRight: 6 },
+  splitFill: { height: 8, borderRadius: 99, backgroundColor: C.accent },
+  splitPct: { width: 48, textAlign: 'center', fontWeight: '800', fontSize: 17, color: C.ink },
+  stepBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: C.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  roundBtnTxt: { color: C.card, fontSize: 22, fontWeight: '600' },
+  stepBtnTxt: { color: C.card, fontSize: 20, fontWeight: '600' },
   ghostLink: { paddingVertical: 12 },
   link: { color: C.accent, fontWeight: '700', textAlign: 'center' },
   warn: { color: C.accent, fontSize: 16 },
