@@ -124,7 +124,6 @@ function clipFor(shape: Shape, x: number, y: number, w: number, h: number): stri
 
 const FONT = `font-family="Helvetica Neue, Helvetica, Arial, sans-serif"`;
 
-// Tiles flow left to right and wrap.
 function renderSheet(out: string, title: string, subtitle: string, tiles: Tile[], width: number): void {
   const pad = 36;
   const gap = 28;
