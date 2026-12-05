@@ -31,16 +31,15 @@ export function TabBar({ active }: { active: Tab }) {
   const index = TABS.indexOf(active);
   const slot = useSharedValue(index);
   const tabWidth = useSharedValue(0);
-  const target = useRef(index);
+  const pillHeadedTo = useRef(index);
 
   const slideTo = (i: number) => {
-    target.current = i;
+    pillHeadedTo.current = i;
     slot.value = reduceMotion ? i : withTiming(i, { duration: stepMs, easing: easeOut });
   };
 
-  // A tap starts the slide before React mounts the new tab; tab changes from elsewhere (back button, links) catch up here.
   useEffect(() => {
-    if (target.current !== index) slideTo(index);
+    if (pillHeadedTo.current !== index) slideTo(index);
   }, [index]);
 
   const pillStyle = useAnimatedStyle(() => ({

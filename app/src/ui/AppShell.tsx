@@ -85,7 +85,6 @@ function TabView({ tab, reduceMotion }: { tab: Tab; reduceMotion: boolean }) {
 
   return (
     <Animated.View key={tab} style={styles.content} entering={entering}>
-      {/* The tab slides in as one piece; its children must not replay their own mount animations. */}
       <LayoutAnimationConfig skipEntering>
         <TabContent tab={tab} />
       </LayoutAnimationConfig>
