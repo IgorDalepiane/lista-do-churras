@@ -74,6 +74,6 @@ const styles = StyleSheet.create({
   },
   buyOff: { backgroundColor: C.ctaOff },
   buyTxt: { color: C.card, fontWeight: '800', fontSize: 19 },
-  restore: { marginTop: 4, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  restore: { marginTop: 6, marginBottom: -8, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   restoreTxt: { color: C.accent, fontWeight: '700', fontSize: 14 },
 });
