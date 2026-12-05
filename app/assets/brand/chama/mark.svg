@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <style id="theme">.fire{fill:#E04F16}.s-fire{stroke:#E04F16}.ghost{display:none}</style>
+  <defs>
+    <path id="flame-path" d="M60 21 C58 29 62 34 68 40 C74 46 77 53 77 62 C77 76 67 86 54 86 C41 86 31 76 31 63 C31 54 33 46 38 38 C38 43 42 46 46 48 C45 37 49 27 60 21 Z"/>
+    <path id="check-path" d="M28 52 L48 72 L80 34"/>
+    <clipPath id="above-check"><path d="M0 0 H108 V0.75 L48 72 L0 24 Z"/></clipPath>
+    <clipPath id="below-check"><path d="M0 24 L48 72 L108 0.75 V108 H0 Z"/></clipPath>
+    <mask id="check-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108">
+      <rect width="108" height="108" fill="#fff"/>
+      <use href="#check-path" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="embers" class="layer" mask="url(#check-cut)">
+    <use href="#flame-path" class="fire" clip-path="url(#below-check)"/>
+  </g>
+  <g id="tongues" class="layer" mask="url(#check-cut)">
+    <use href="#flame-path" class="fire" clip-path="url(#above-check)"/>
+  </g>
+  <g id="check" class="layer ghost">
+    <use href="#check-path" class="s-fire" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
