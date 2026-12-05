@@ -1,6 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
 import packageJson from './package.json';
+import splash from './assets/brand/splash.json';
 
 const projectId = '3e4a9a0c-d076-4c69-8ae9-328888a850ef';
 
@@ -20,7 +21,7 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
-  backgroundColor: '#F3EEE6',
+  backgroundColor: splash.background.light,
   owner: 'dandf',
   ios: {
     supportsTablet: true,
@@ -28,9 +29,9 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'com.listadochurras.app',
-    backgroundColor: '#F3EEE6',
+    backgroundColor: splash.background.light,
     adaptiveIcon: {
-      backgroundColor: '#F3EEE6',
+      backgroundColor: splash.background.dark,
       backgroundImage: './assets/android-icon-background.png',
       foregroundImage: './assets/android-icon-foreground.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -47,12 +48,13 @@ const config: ExpoConfig = {
       'expo-splash-screen',
       {
         image: './assets/splash-icon.png',
-        imageWidth: 200,
+        // Android 12+ shows only a 192 dp circle of the splash icon, and the flame tip touches the mark's inscribed circle.
+        imageWidth: splash.markDp,
         resizeMode: 'contain',
-        backgroundColor: '#F3EEE6',
+        backgroundColor: splash.background.light,
         dark: {
           image: './assets/splash-icon-dark.png',
-          backgroundColor: '#3E372F',
+          backgroundColor: splash.background.dark,
         },
       },
     ],
