@@ -23,7 +23,7 @@ const TAB_META: Record<Tab, { label: string; icon: IconName; iconActive: IconNam
   conteudo: { label: tabsCopy.conteudo, icon: 'book-outline', iconActive: 'book' },
 };
 
-const BAR_PAD = 6;
+const BAR_PAD = 5;
 const IDLE = '#B5ACA2';
 
 export function TabBar({ active }: { active: Tab }) {
@@ -124,7 +124,7 @@ function TabButton({
 }
 
 const styles = StyleSheet.create({
-  dock: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 10, backgroundColor: C.bg },
+  dock: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 8, backgroundColor: C.bg },
   bar: {
     flexDirection: 'row',
     padding: BAR_PAD,
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: C.bg,
   },
-  tab: { flex: 1, minHeight: 56, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4 },
+  tab: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', gap: 2, paddingHorizontal: 4 },
   icon: { width: 22, height: 22 },
   iconLayer: { position: 'absolute', top: 0, left: 0 },
   label: { fontSize: 12, fontWeight: '700' },
