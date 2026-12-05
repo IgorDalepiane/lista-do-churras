@@ -72,19 +72,8 @@ function magick(inputs: string[], args: string[], output: string): string {
   return output;
 }
 
-// resvg drops a mask nested inside another mask, so the white-on-black render becomes alpha in ImageMagick.
-// The alpha PNG is the shape Android tints for themed icons.
-function renderMono(png: string, mark: string, viewBox: string, width: number): string {
-  const luma = render(png.replace(/\.png$/, '.luma.png'), framed(themed(mark, MONO), viewBox, '#000'), width);
-  magick([luma], ['-colorspace', 'gray', '-alpha', 'copy', '-fill', '#fff', '-colorize', '100'], png);
-  rmSync(luma);
-  return png;
-}
-
-/** Layers of the splash mark for the launch animation, each on the same canvas as splash-icon.png. The check is white so the app can tint it. */
 const SPLASH_LAYERS = ['embers', 'tongues', 'check'] as const;
 
-/** Writes every brand file the app ships, under `root` laid out like app/assets. */
 function exportAssets(mark: string, root: string): void {
   const icon = themed(mark, ICON_THEME);
   const solid = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><rect width="108" height="108" fill="${ICON_BG}"/></svg>`;
@@ -92,7 +81,7 @@ function exportAssets(mark: string, root: string): void {
   render(join(root, 'favicon.png'), framed(icon, VISIBLE, ICON_BG), 192);
   render(join(root, 'android-icon-foreground.png'), framed(icon, ADAPTIVE), 1024);
   render(join(root, 'android-icon-background.png'), solid, 1024);
-  renderMono(join(root, 'android-icon-monochrome.png'), mark, ADAPTIVE, 1024);
+  render(join(root, 'android-icon-monochrome.png'), framed(themed(mark, MONO), ADAPTIVE), 1024);
   render(join(root, 'splash-icon.png'), framed(themed(mark, LIGHT), SAFE), 1024);
   render(join(root, 'splash-icon-dark.png'), framed(themed(mark, DARK), SAFE), 1024);
   for (const id of SPLASH_LAYERS) {
@@ -152,7 +141,6 @@ function renderSheet(out: string, title: string, subtitle: string, tiles: Tile[]
 
 const image = (href: string, x: number, y: number, w: number, h = w) => `<image href="${href}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 
-/** Previews the files under `root` the way launchers and Android 12+ show them, so the sheet proves what ships. */
 function buildSheet(root: string): void {
   const dir = join(OUT, 'preview');
   rmSync(dir, { recursive: true, force: true });

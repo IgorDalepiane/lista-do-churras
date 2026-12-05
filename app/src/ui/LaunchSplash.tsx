@@ -18,7 +18,6 @@ import splash from '../../assets/brand/splash.json';
 import { C } from './theme';
 
 void SplashScreen.preventAutoHideAsync();
-// The overlay below already shows the same frame, so the native view can go at once.
 SplashScreen.setOptions({ duration: 0 });
 
 const LAYERS = {
@@ -30,13 +29,12 @@ const LAYERS = {
 const S = splash.markDp;
 const INK = { light: C.ink, dark: splash.background.light } as const;
 
-// Milliseconds from the moment the native splash hides.
-const HOLD = 80;
-const CHECK_AT = 300;
-const WORD_AT = 420;
-const EXIT_AT = 950;
+const HOLD_MS = 80;
+const CHECK_AT_MS = 300;
+const WORD_AT_MS = 420;
+const EXIT_AT_MS = 950;
 const EXIT_MS = 380;
-const REDUCED_EXIT_AT = 150;
+const REDUCED_EXIT_AT_MS = 150;
 const REDUCED_EXIT_MS = 200;
 const LOAD_TIMEOUT_MS = 1500;
 
@@ -46,10 +44,6 @@ const t = (to: number, duration: number, easing = easeInOut) => withTiming(to, {
 
 type Scheme = keyof typeof splash.background;
 
-/**
- * Twin of the native splash: its first frame repeats the native one, then the flame flares, the check is drawn and
- * the name rises before the overlay fades into the app. Renders nothing once it has played.
- */
 export function LaunchSplash() {
   const [scheme] = useState<Scheme>(() => (systemIsDark() ? 'dark' : 'light'));
   const [phase, setPhase] = useState<'loading' | 'playing' | 'exiting' | 'done'>('loading');
@@ -68,7 +62,6 @@ export function LaunchSplash() {
     if (loaded.current === Object.keys(LAYERS).length) setPhase('playing');
   };
 
-  // An image that never reports load or error must not leave the app stuck behind the splash.
   useEffect(() => {
     const fallback = setTimeout(() => setPhase((p) => (p === 'loading' ? 'playing' : p)), LOAD_TIMEOUT_MS);
     return () => clearTimeout(fallback);
@@ -77,7 +70,7 @@ export function LaunchSplash() {
   useEffect(() => {
     if (phase !== 'playing') return;
     SplashScreen.hide();
-    const exitAt = reduceMotion ? REDUCED_EXIT_AT : EXIT_AT;
+    const exitAt = reduceMotion ? REDUCED_EXIT_AT_MS : EXIT_AT_MS;
     const exitMs = reduceMotion ? REDUCED_EXIT_MS : EXIT_MS;
     const finish = () => setPhase('done');
     // Reanimated jumps animations to their end under reduced motion; the exit stays a short fade instead of a cut.
@@ -91,11 +84,11 @@ export function LaunchSplash() {
     const exiting = setTimeout(() => setPhase('exiting'), exitAt);
     if (reduceMotion) return () => clearTimeout(exiting);
 
-    flare.value = withDelay(HOLD, withSequence(t(-0.06, 120), t(0.1, 220, easeOut), t(-0.02, 160), t(0, 160)));
-    emberPulse.value = withDelay(HOLD, withSequence(t(1.03, 200, easeOut), t(1, 260)));
-    checkWidth.value = withDelay(CHECK_AT, t(S, 300, easeOut));
-    word.value = withDelay(WORD_AT, t(1, 360, easeOut));
-    markScale.value = withDelay(EXIT_AT, t(1.12, EXIT_MS));
+    flare.value = withDelay(HOLD_MS, withSequence(t(-0.06, 120), t(0.1, 220, easeOut), t(-0.02, 160), t(0, 160)));
+    emberPulse.value = withDelay(HOLD_MS, withSequence(t(1.03, 200, easeOut), t(1, 260)));
+    checkWidth.value = withDelay(CHECK_AT_MS, t(S, 300, easeOut));
+    word.value = withDelay(WORD_AT_MS, t(1, 360, easeOut));
+    markScale.value = withDelay(EXIT_AT_MS, t(1.12, EXIT_MS));
     return () => clearTimeout(exiting);
   }, [phase === 'playing']);
 
@@ -151,7 +144,6 @@ const styles = StyleSheet.create({
   root: { alignItems: 'center', justifyContent: 'center', zIndex: 1000, elevation: 1000 },
   mark: { width: S, height: S },
   layer: { position: 'absolute', left: 0, top: 0, width: S, height: S },
-  // Pivots at the base of each layer on the 66-unit mark canvas: the flame floor and the check's inner corner.
   embersOrigin: { transformOrigin: ['50%', '98%', 0] },
   tonguesOrigin: { transformOrigin: ['50%', '77%', 0] },
   wipe: { position: 'absolute', left: 0, top: 0, height: S, overflow: 'hidden' },
