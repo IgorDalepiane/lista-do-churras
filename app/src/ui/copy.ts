@@ -124,7 +124,6 @@ export const listaCopy = {
   meta: (n: number, h: number) =>
     `${n} ${n === 1 ? 'pessoa' : 'pessoas'} · ${h} h de fogo`,
   buy: 'Comprar',
-  privacy: 'Privacidade',
 };
 
 export const adsCopy = {
