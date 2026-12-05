@@ -12,13 +12,13 @@ export const SECAO_LABEL: Record<ListaSecao, string> = {
   bebida: 'Bebida',
 };
 
-export const CUT_GROUPS = ['boi', 'porco', 'frango_e_outros'] as const;
+export const CUT_GROUPS = ['boi', 'porco', 'frango'] as const;
 export type CutGroup = (typeof CUT_GROUPS)[number];
 
 export const CUT_GROUP_LABEL: Record<CutGroup, string> = {
   boi: 'Boi',
   porco: 'Porco',
-  frango_e_outros: 'Frango e outros',
+  frango: 'Frango',
 };
 
 export const CUTS = {
@@ -33,8 +33,8 @@ export const CUTS = {
   costelinha_suina: { nome: 'Costelinha de porco', grupo: 'porco' },
   panceta: { nome: 'Panceta', grupo: 'porco' },
   linguica: { nome: 'Linguiça', grupo: 'porco' },
-  frango: { nome: 'Frango', grupo: 'frango_e_outros' },
-  coracao: { nome: 'Coração', grupo: 'frango_e_outros' },
+  frango: { nome: 'Frango', grupo: 'frango' },
+  coracao: { nome: 'Coração', grupo: 'frango' },
 } as const satisfies Record<string, { nome: string; grupo: CutGroup }>;
 export type CutId = keyof typeof CUTS;
 
