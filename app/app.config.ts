@@ -49,6 +49,7 @@ const config: ExpoConfig = {
       {
         image: './assets/splash-icon.png',
         // Android 12+ shows only a 192 dp circle of the splash icon, and the flame tip touches the mark's inscribed circle.
+        // src/ui/LaunchSplash.tsx repeats this frame from the same splash.json, so change size and colors there.
         imageWidth: splash.markDp,
         resizeMode: 'contain',
         backgroundColor: splash.background.light,
