@@ -32,9 +32,17 @@ App Android PT-BR (React Native / Expo) para calcular carne e acompanhamentos de
 
 <!-- /bmad:context -->
 
+## Operação e verificação
+
+- Verificação no emulador Android (subir, dirigir, provar, limpar): skill `verify` em `.claude/skills/verify/`, com receitas por funcionalidade em `features/`.
+- Consoles da Play, AdMob e Expo, build, OTA, página da loja e web: `docs/operacao.md`.
+- Pesquisa de concorrente: `_bmad-output/planning-artifacts/research/`.
+- OTA só chega a builds com a mesma `version` de `app/package.json`. Mudança nativa pede build novo. Leia `docs/operacao.md` antes de publicar.
+- Em build de desenvolvimento, digitar `rr` pelo adb (por exemplo "churrasco") recarrega o JS. Veja o skill `verify`.
+
 ## Pull requests
 
 - Toda PR que muda o que o usuário vê leva uma tabela `## Demo` depois das seções da descrição: uma coluna de print e uma de legenda, uma linha por caso provado. O Lucas confere o trabalho por esses prints.
-- Tire os prints no emulador Android, rodando o app como usuário. Leia cada PNG antes de usar. Prints de rascunho ficam em `.tmp/smoke/<branch>/work/`. Só os prints conferidos vão para `.tmp/smoke/<branch>/demo/01-<slug>.png`. `.tmp/` está no `.gitignore`. Nunca commite prints.
+- Tire os prints no emulador Android, rodando o app como usuário, com o skill `verify`. Leia cada PNG antes de usar. Prints de rascunho ficam em `.tmp/smoke/<branch>/work/`. Só os prints conferidos vão para `.tmp/smoke/<branch>/demo/01-<slug>.png`. `.tmp/` está no `.gitignore`. Nunca commite prints.
 - Suba os prints com `gh pr create --attach` ou `gh pr edit --attach` (gh 2.99 ou mais novo). Na descrição, cada célula usa `![01-slug](.tmp/smoke/<branch>/demo/01-slug.png)`, com o mesmo caminho passado em `--attach`. O gh troca o caminho pela URL do anexo.
 - Mudança só de web: print da página servida. Mudança sem tela (domínio, script): diga na descrição o comando que prova e a saída.
