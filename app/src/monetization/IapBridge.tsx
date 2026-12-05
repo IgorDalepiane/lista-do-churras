@@ -6,7 +6,7 @@ import { IAP_PRODUCT_ID } from './runtime';
 export type IapBridgeProps = {
   grant: () => Promise<void>;
   setPriceLabel: (label: string) => void;
-  register: (purchase: () => Promise<void>) => void;
+  register: (actions: { purchase: () => Promise<void>; restore: () => Promise<void> }) => void;
 };
 
 const owned = (p: Purchase) => p.productId === IAP_PRODUCT_ID && p.purchaseState === 'purchased';
@@ -19,6 +19,7 @@ export function IapBridge({ grant, setPriceLabel, register }: IapBridgeProps) {
     fetchProducts,
     requestPurchase,
     finishTransaction,
+    restorePurchases,
     getAvailablePurchases,
   } = useIAP({ onPurchaseSuccess: (p) => void settle(p) });
 
@@ -56,16 +57,19 @@ export function IapBridge({ grant, setPriceLabel, register }: IapBridgeProps) {
   }, [availablePurchases, settle]);
 
   useEffect(() => {
-    register(async () => {
-      await requestPurchase({
-        request: {
-          apple: { sku: IAP_PRODUCT_ID },
-          google: { skus: [IAP_PRODUCT_ID] },
-        },
-        type: 'in-app',
-      });
+    register({
+      purchase: async () => {
+        await requestPurchase({
+          request: {
+            apple: { sku: IAP_PRODUCT_ID },
+            google: { skus: [IAP_PRODUCT_ID] },
+          },
+          type: 'in-app',
+        });
+      },
+      restore: restorePurchases,
     });
-  }, [register, requestPurchase]);
+  }, [register, requestPurchase, restorePurchases]);
 
   return null;
 }
