@@ -60,7 +60,6 @@ export const savedCopy = {
   removeBody: 'A lista e os itens marcados somem deste aparelho.',
   cancel: 'Cancelar',
   editTitle: 'Editar quantidades',
-  editHint: 'Mude o que for comprar. Zero tira o item da compra.',
   backTo: (qty: string) => `Voltar para ${qty}`,
   recalc: 'Refazer a conta',
   recalcTitle: 'Refazer a conta?',

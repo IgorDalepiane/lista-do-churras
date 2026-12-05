@@ -23,7 +23,6 @@ export function SavedEdit({ screen }: { screen: { name: 'savedEdit'; id: SavedId
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScreenHeader title={savedCopy.editTitle} onBack={() => nav({ type: 'pop' })} />
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={styles.hint}>{savedCopy.editHint}</Text>
         {savedLines(c).map((l) => (
           <QtyRow
             key={l.id}
@@ -80,7 +79,6 @@ function QtyRow({ line, onCommit }: { line: SavedLine; onCommit: (q: number) => 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   scroll: { paddingHorizontal: 20, paddingBottom: 32 },
-  hint: { color: C.muted, fontSize: 15, marginBottom: 12, lineHeight: 21 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 8 },
   name: { color: C.ink, fontWeight: '700', fontSize: 16 },
   reset: { color: C.accent, fontWeight: '700', fontSize: 13, marginTop: 2 },
