@@ -38,6 +38,7 @@ const EXIT_AT = 950;
 const EXIT_MS = 380;
 const REDUCED_EXIT_AT = 150;
 const REDUCED_EXIT_MS = 200;
+const LOAD_TIMEOUT_MS = 1500;
 
 const easeOut = Easing.out(Easing.cubic);
 const easeInOut = Easing.inOut(Easing.cubic);
@@ -66,6 +67,12 @@ export function LaunchSplash() {
     loaded.current += 1;
     if (loaded.current === Object.keys(LAYERS).length) setPhase('playing');
   };
+
+  // An image that never reports load or error must not leave the app stuck behind the splash.
+  useEffect(() => {
+    const fallback = setTimeout(() => setPhase((p) => (p === 'loading' ? 'playing' : p)), LOAD_TIMEOUT_MS);
+    return () => clearTimeout(fallback);
+  }, []);
 
   useEffect(() => {
     if (phase !== 'playing') return;
