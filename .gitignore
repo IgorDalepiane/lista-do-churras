@@ -34,3 +34,6 @@ build/
 .flutter-plugins-dependencies
 
 .tmp/
+
+# Agent decision trails
+.audit/
