@@ -4,7 +4,7 @@ Churrascômetro Android PT-BR: quanto comprar de carne, acompanhamentos, carvão
 
 **Pix fica fora do V1** (override 2026-08-21). O listing lidera com kg.
 
-Grátis, com anúncio na tela da lista. Compra única **Lista do Churras sem anúncio** (`lista_sem_anuncio`) na Google Play ou, depois, na App Store. A compra fica na conta dessa loja, em qualquer aparelho com a mesma conta. Não transfere de uma loja para a outra. Restaurar compra se trocar de celular.
+Grátis, com anúncio na tela da lista. Compra única **Lista do Churras sem anúncio** (`lista_sem_anuncio`) na Google Play ou, depois, na App Store. A compra fica na conta dessa loja, em qualquer aparelho com a mesma conta. Não transfere de uma loja para a outra. Se trocar de celular, a compra volta sozinha ao abrir o app com a mesma conta.
 
 ## Onde está o quê
 

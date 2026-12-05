@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { adsCopy } from '../ui/copy';
 import { PressScale } from '../ui/kit';
 import { C } from '../ui/theme';
@@ -31,14 +31,16 @@ export function PaywallCard({ priceLabel, busy, onRemoveAds, onRestore }: PayPro
       >
         <Text style={styles.buyTxt}>{adsCopy.buy}</Text>
       </PressScale>
-      <Pressable
-        onPress={onRestore}
-        disabled={busy}
-        style={styles.restore}
-        accessibilityRole="button"
-      >
-        <Text style={styles.restoreTxt}>{adsCopy.restore}</Text>
-      </Pressable>
+      {Platform.OS === 'ios' && (
+        <Pressable
+          onPress={onRestore}
+          disabled={busy}
+          style={styles.restore}
+          accessibilityRole="button"
+        >
+          <Text style={styles.restoreTxt}>{adsCopy.restore}</Text>
+        </Pressable>
+      )}
     </View>
   );
 }

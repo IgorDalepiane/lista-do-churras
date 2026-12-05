@@ -163,7 +163,7 @@ export const privacy = {
     },
     {
       heading: 'Compra na loja',
-      body: 'Lista do Churras sem anúncio é uma compra única na Google Play ou na App Store, ligada à conta dessa loja. Não passa de uma loja para a outra. A loja confirma o pagamento. Neste aparelho o app só guarda um recado local para não mostrar anúncio de novo. Se trocar de celular, use Restaurar compra. O app não cria conta.',
+      body: 'Lista do Churras sem anúncio é uma compra única na Google Play ou na App Store, ligada à conta dessa loja. Não passa de uma loja para a outra. A loja confirma o pagamento. Neste aparelho o app só guarda um recado local para não mostrar anúncio de novo. Se trocar de celular, a compra volta sozinha quando o app abre com a mesma conta da loja. No iPhone também dá para tocar em Restaurar compra. O app não cria conta.',
     },
     {
       heading: 'O que a gente não faz',
