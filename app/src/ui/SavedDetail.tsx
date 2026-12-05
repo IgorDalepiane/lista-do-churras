@@ -99,8 +99,10 @@ function CheckRow({ line, onPress }: { line: SavedLine; onPress: () => void }) {
         {line.comprado ? <Ionicons name="checkmark" size={16} color={C.card} /> : null}
       </View>
       <ItemIcon id={line.id} size={26} />
-      <Text style={[styles.name, line.comprado && styles.done]}>{line.nome}</Text>
-      {line.editado ? <Text style={styles.tag}>{savedCopy.edited}</Text> : null}
+      <View style={styles.nameCol}>
+        <Text style={[styles.name, line.comprado && styles.done]}>{line.nome}</Text>
+        {line.editado ? <Text style={styles.tag}>{savedCopy.edited}</Text> : null}
+      </View>
       <Text style={[styles.qty, line.comprado && styles.done]}>{formatQty(line.quantidade, line.unidade)}</Text>
     </PressScale>
   );
@@ -139,7 +141,8 @@ const styles = StyleSheet.create({
   rowDone: { opacity: 0.6 },
   box: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: C.ok, borderColor: C.ok },
-  name: { flex: 1, color: C.ink, fontWeight: '700', fontSize: 16 },
+  nameCol: { flex: 1, alignItems: 'flex-start', gap: 4 },
+  name: { color: C.ink, fontWeight: '700', fontSize: 16 },
   done: { textDecorationLine: 'line-through' },
   tag: { color: C.accent, backgroundColor: C.accentSoft, fontSize: 11, fontWeight: '800', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
   qty: { color: C.ink, fontWeight: '800', fontSize: 16 },
