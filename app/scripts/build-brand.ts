@@ -17,16 +17,11 @@ type Theme = Record<Role, string>;
 
 const LIGHT: Theme = { fire: EMBER, 'fire-deep': EMBER_DEEP, ink: INK };
 const DARK: Theme = { fire: EMBER, 'fire-deep': EMBER_DEEP, ink: CREAM };
-const ON_EMBER: Theme = { fire: CREAM, 'fire-deep': '#FFE4D6', ink: INK };
 const MONO: Theme = { fire: '#fff', 'fire-deep': '#fff', ink: '#fff' };
 
-type Candidate = { id: string; name: string; idea: string; iconBg: string; iconTheme: Theme };
-
-const CANDIDATES: Candidate[] = [
-  { id: 'chama', name: 'Chama', idea: 'Flame with the check cut out of it', iconBg: CHARCOAL, iconTheme: DARK },
-  { id: 'espeto', name: 'Espeto', idea: 'Skewer handle and blade form the check', iconBg: CREAM, iconTheme: LIGHT },
-  { id: 'grelha', name: 'Grelha', idea: 'Grate bars as list rows, closed by the check', iconBg: EMBER, iconTheme: ON_EMBER },
-];
+const MARK = join(BRAND, 'chama', 'mark.svg');
+const ICON_BG = CHARCOAL;
+const ICON_THEME = DARK;
 
 // Adaptive icon geometry in dp on the 108 canvas: launchers show the middle 72, masks may eat down to the middle 66.
 const VISIBLE = '18 18 72 72';
@@ -88,7 +83,7 @@ function layerIds(mark: string): string[] {
 
 type Shape = 'square' | 'circle' | 'squircle' | 'rounded';
 type Tile = { href: string; w: number; h: number; label: string; shape?: Shape };
-type Section = { title: string; subtitle: string; tiles: Tile[] };
+type Sheet = { title: string; subtitle: string; tiles: Tile[] };
 
 function squirclePath(x: number, y: number, s: number): string {
   const n = 5;
@@ -111,37 +106,29 @@ function clipFor(shape: Shape, x: number, y: number, w: number, h: number): stri
 
 const FONT = `font-family="Helvetica Neue, Helvetica, Arial, sans-serif"`;
 
-// Sections stack vertically, or sit side by side as columns; tiles flow left to right inside each section.
-function renderSheet(out: string, sections: Section[], width: number, columns: boolean): void {
+// Tiles flow left to right and wrap.
+function renderSheet(out: string, sheet: Sheet, width: number): void {
   const pad = 36;
   const gap = 28;
-  const colW = columns ? (width - pad) / sections.length : width;
-  let body = '';
-  let bottom = 0;
-  sections.forEach((sec, si) => {
-    const left = columns ? pad + si * colW : pad;
-    const right = columns ? left + colW - pad : width - pad;
-    let y = columns ? pad : bottom + pad;
-    body += `<text x="${left}" y="${y + 28}" ${FONT} font-size="30" font-weight="700" fill="${INK}">${sec.title}</text>`;
-    body += `<text x="${left}" y="${y + 58}" ${FONT} font-size="18" fill="#7A7168">${sec.subtitle}</text>`;
-    y += 84;
-    let x = left;
-    let rowH = 0;
-    for (const t of sec.tiles) {
-      if (x + t.w > right && x > left) {
-        x = left;
-        y += rowH + gap + 30;
-        rowH = 0;
-      }
-      const id = `clip${si}-${x}-${y}`;
-      body += `<clipPath id="${id}">${clipFor(t.shape ?? 'square', x, y, t.w, t.h)}</clipPath>`;
-      body += `<image href="${t.href}" x="${x}" y="${y}" width="${t.w}" height="${t.h}" clip-path="url(#${id})"/>`;
-      body += `<text x="${x}" y="${y + t.h + 20}" ${FONT} font-size="15" fill="#7A7168">${t.label}</text>`;
-      x += t.w + gap;
-      rowH = Math.max(rowH, t.h);
+  const right = width - pad;
+  let body = `<text x="${pad}" y="${pad + 28}" ${FONT} font-size="30" font-weight="700" fill="${INK}">${sheet.title}</text>`;
+  body += `<text x="${pad}" y="${pad + 58}" ${FONT} font-size="18" fill="#7A7168">${sheet.subtitle}</text>`;
+  let y = pad + 84;
+  let x = pad;
+  let rowH = 0;
+  sheet.tiles.forEach((t, i) => {
+    if (x + t.w > right && x > pad) {
+      x = pad;
+      y += rowH + gap + 30;
+      rowH = 0;
     }
-    bottom = Math.max(bottom, y + rowH + 30);
+    body += `<clipPath id="clip${i}">${clipFor(t.shape ?? 'square', x, y, t.w, t.h)}</clipPath>`;
+    body += `<image href="${t.href}" x="${x}" y="${y}" width="${t.w}" height="${t.h}" clip-path="url(#clip${i})"/>`;
+    body += `<text x="${x}" y="${y + t.h + 20}" ${FONT} font-size="15" fill="#7A7168">${t.label}</text>`;
+    x += t.w + gap;
+    rowH = Math.max(rowH, t.h);
   });
+  const bottom = y + rowH + 30;
   const height = bottom + pad;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}"><rect width="${width}" height="${height}" fill="#FAF8F5"/>${body}</svg>`;
   writeFileSync(out.replace(/\.png$/, '.svg'), svg);
@@ -149,75 +136,44 @@ function renderSheet(out: string, sections: Section[], width: number, columns: b
   console.log(`build-brand: ${out}`);
 }
 
-type Renders = { icon512: string; icon48: string; icon48x4: string; safe: string; mono: string[]; splashLight: string; splashDark: string };
-
-function buildCandidate(c: Candidate): Renders {
-  const mark = readFileSync(join(BRAND, c.id, 'mark.svg'), 'utf8');
-  const dir = join(OUT, c.id);
+function buildSheet(): void {
+  const mark = readFileSync(MARK, 'utf8');
+  const dir = join(OUT, 'chama');
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
 
-  const icon = themed(mark, c.iconTheme);
-  const icon48 = render(dir, 'icon-48', framed(icon, VISIBLE, c.iconBg), 48);
-  const r: Renders = {
-    icon512: render(dir, 'icon-512', framed(icon, VISIBLE, c.iconBg), 512),
-    icon48,
-    icon48x4: magick(icon48, ['-filter', 'point', '-resize', '400%'], join(dir, 'icon-48-x4.png')),
-    safe: render(dir, 'safe-zone', framed(icon, '0 0 108 108', c.iconBg, SAFE_GUIDES), 324),
-    mono: renderMono(dir, mark),
-    splashLight: render(dir, 'splash-light', splash(mark, CREAM, LIGHT), 360),
-    splashDark: render(dir, 'splash-dark', splash(mark, CHARCOAL, DARK), 360),
-  };
-  const layers = layerIds(mark).map((id) => ({
+  const icon = themed(mark, ICON_THEME);
+  const icon512 = render(dir, 'icon-512', framed(icon, VISIBLE, ICON_BG), 512);
+  const icon48 = render(dir, 'icon-48', framed(icon, VISIBLE, ICON_BG), 48);
+  const icon48x4 = magick(icon48, ['-filter', 'point', '-resize', '400%'], join(dir, 'icon-48-x4.png'));
+  const safe = render(dir, 'safe-zone', framed(icon, '0 0 108 108', ICON_BG, SAFE_GUIDES), 324);
+  const mono = renderMono(dir, mark);
+  const splashLight = render(dir, 'splash-light', splash(mark, CREAM, LIGHT), 360);
+  const splashDark = render(dir, 'splash-dark', splash(mark, CHARCOAL, DARK), 360);
+  const layers = layerIds(mark).map((id): Tile => ({
     href: render(dir, `layer-${id}`, framed(themed(mark, LIGHT, `.layer{display:none}#${id}{display:inline}`), SAFE, CREAM), 180),
     w: 150,
     h: 150,
     label: `Layer #${id}`,
   }));
 
-  renderSheet(join(OUT, `${c.id}-sheet.png`), [
-    {
-      title: c.name,
-      subtitle: c.idea,
+  renderSheet(join(OUT, 'chama-sheet.png'), {
+      title: 'Chama',
+      subtitle: 'Flame with the check cut out of it',
       tiles: [
-        { href: r.icon512, w: 360, h: 360, label: 'Launcher icon, 512 px source' },
-        { href: r.icon512, w: 240, h: 240, shape: 'circle', label: 'Adaptive, circle mask' },
-        { href: r.icon512, w: 240, h: 240, shape: 'squircle', label: 'Adaptive, squircle mask' },
-        { href: r.safe, w: 240, h: 240, label: 'Safe zone: 72 visible, 66 circle' },
-        { href: r.icon48, w: 48, h: 48, label: '48 px' },
-        { href: r.icon48x4, w: 192, h: 192, label: '48 px, zoomed 4x' },
-        ...MONO_TINTS.map((m, i): Tile => ({ href: r.mono[i], w: 192, h: 192, shape: 'circle', label: m.label })),
-        { href: r.splashLight, w: 216, h: 384, shape: 'rounded', label: 'Splash, light' },
-        { href: r.splashDark, w: 216, h: 384, shape: 'rounded', label: 'Splash, dark' },
+        { href: icon512, w: 360, h: 360, label: 'Launcher icon, 512 px source' },
+        { href: icon512, w: 240, h: 240, shape: 'circle', label: 'Adaptive, circle mask' },
+        { href: icon512, w: 240, h: 240, shape: 'squircle', label: 'Adaptive, squircle mask' },
+        { href: safe, w: 240, h: 240, label: 'Safe zone: 72 visible, 66 circle' },
+        { href: icon48, w: 48, h: 48, label: '48 px' },
+        { href: icon48x4, w: 192, h: 192, label: '48 px, zoomed 4x' },
+        ...MONO_TINTS.map((m, i): Tile => ({ href: mono[i], w: 192, h: 192, shape: 'circle', label: m.label })),
+        { href: splashLight, w: 216, h: 384, shape: 'rounded', label: 'Splash, light' },
+        { href: splashDark, w: 216, h: 384, shape: 'rounded', label: 'Splash, dark' },
         ...layers,
       ],
-    },
-  ], 1680, false);
-  return r;
+  }, 1680);
 }
 
-const only = process.argv.slice(2);
-const unknown = only.filter((id) => !CANDIDATES.some((c) => c.id === id));
-if (unknown.length) throw new Error(`unknown candidate: ${unknown.join(', ')}`);
-const chosen = only.length ? CANDIDATES.filter((c) => only.includes(c.id)) : CANDIDATES;
 mkdirSync(OUT, { recursive: true });
-const built = chosen.map((c) => ({ c, r: buildCandidate(c) }));
-if (chosen.length === CANDIDATES.length) {
-  renderSheet(
-    join(OUT, 'candidates.png'),
-    built.map(({ c, r }) => ({
-      title: c.name,
-      subtitle: c.idea,
-      tiles: [
-        { href: r.icon512, w: 300, h: 300, shape: 'squircle', label: 'Launcher icon' },
-        { href: r.icon512, w: 120, h: 120, shape: 'circle', label: 'Circle mask' },
-        { href: r.icon48, w: 48, h: 48, label: '48 px' },
-        { href: r.mono[0], w: 120, h: 120, shape: 'circle', label: 'Monochrome' },
-        { href: r.splashLight, w: 150, h: 266, shape: 'rounded', label: 'Splash, light' },
-        { href: r.splashDark, w: 150, h: 266, shape: 'rounded', label: 'Splash, dark' },
-      ],
-    })),
-    1236,
-    true,
-  );
-}
+buildSheet();
