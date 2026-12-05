@@ -60,7 +60,6 @@ export const savedCopy = {
   removeBody: 'A lista e os itens marcados somem deste aparelho.',
   cancel: 'Cancelar',
   editTitle: 'Editar quantidades',
-  editHint: 'Mude o que for comprar. Zero tira o item da compra.',
   backTo: (qty: string) => `Voltar para ${qty}`,
   recalc: 'Refazer a conta',
   recalcTitle: 'Refazer a conta?',
@@ -117,6 +116,8 @@ export const beer = {
 export const split = {
   reset: 'Dividir por igual',
   total: (kg: string) => `${kg} no total`,
+  less: (nome: string) => `Menos ${nome.toLowerCase()}`,
+  more: (nome: string) => `Mais ${nome.toLowerCase()}`,
 };
 
 export const listaCopy = {
@@ -125,7 +126,6 @@ export const listaCopy = {
   meta: (n: number, h: number) =>
     `${n} ${n === 1 ? 'pessoa' : 'pessoas'} · ${h} h de fogo`,
   buy: 'Comprar',
-  privacy: 'Privacidade',
 };
 
 export const adsCopy = {

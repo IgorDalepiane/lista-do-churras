@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { adsCopy, listaCopy } from '../ui/copy';
+import { adsCopy } from '../ui/copy';
 import { PressScale } from '../ui/kit';
 import { C } from '../ui/theme';
 
@@ -9,10 +9,9 @@ export type PayProps = {
   busy: boolean;
   onRemoveAds: () => void;
   onRestore: () => void;
-  onPrivacy: () => void;
 };
 
-export function PaywallCard({ priceLabel, busy, onRemoveAds, onRestore, onPrivacy }: PayProps) {
+export function PaywallCard({ priceLabel, busy, onRemoveAds, onRestore }: PayProps) {
   return (
     <View style={styles.card} accessibilityLabel={adsCopy.title}>
       <Text style={styles.kicker}>{adsCopy.kicker}</Text>
@@ -32,23 +31,14 @@ export function PaywallCard({ priceLabel, busy, onRemoveAds, onRestore, onPrivac
       >
         <Text style={styles.buyTxt}>{adsCopy.buy}</Text>
       </PressScale>
-      <View style={styles.meta}>
-        <Pressable
-          onPress={onRestore}
-          disabled={busy}
-          style={styles.metaBtn}
-          accessibilityRole="button"
-          hitSlop={12}
-        >
-          <Text style={styles.metaLink}>{adsCopy.restore}</Text>
-        </Pressable>
-        <Text style={styles.metaDot} accessibilityElementsHidden>
-          ·
-        </Text>
-        <Pressable onPress={onPrivacy} style={styles.metaBtn} accessibilityRole="button" hitSlop={12}>
-          <Text style={styles.metaLink}>{listaCopy.privacy}</Text>
-        </Pressable>
-      </View>
+      <Pressable
+        onPress={onRestore}
+        disabled={busy}
+        style={styles.restore}
+        accessibilityRole="button"
+      >
+        <Text style={styles.restoreTxt}>{adsCopy.restore}</Text>
+      </Pressable>
     </View>
   );
 }
@@ -84,14 +74,6 @@ const styles = StyleSheet.create({
   },
   buyOff: { backgroundColor: C.ctaOff },
   buyTxt: { color: C.card, fontWeight: '800', fontSize: 19 },
-  meta: {
-    marginTop: 6,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  metaBtn: { justifyContent: 'center' },
-  metaLink: { color: C.accent, fontWeight: '700', fontSize: 13 },
-  metaDot: { color: C.muted, fontWeight: '700', fontSize: 13 },
+  restore: { marginTop: 6, marginBottom: -8, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  restoreTxt: { color: C.accent, fontWeight: '700', fontSize: 14 },
 });

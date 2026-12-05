@@ -23,7 +23,6 @@ export function SavedEdit({ screen }: { screen: { name: 'savedEdit'; id: SavedId
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScreenHeader title={savedCopy.editTitle} onBack={() => nav({ type: 'pop' })} />
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <Text style={styles.hint}>{savedCopy.editHint}</Text>
         {savedLines(c).map((l) => (
           <QtyRow
             key={l.id}
@@ -62,30 +61,32 @@ function QtyRow({ line, onCommit }: { line: SavedLine; onCommit: (q: number) => 
           </PressScale>
         ) : null}
       </View>
-      <TextInput
-        value={text}
-        onChangeText={change}
-        onBlur={restore}
-        onSubmitEditing={restore}
-        keyboardType={line.unidade === 'un' ? 'number-pad' : 'decimal-pad'}
-        selectTextOnFocus
-        style={styles.input}
-        accessibilityLabel={`${line.nome} em ${line.unidade}`}
-      />
-      <Text style={styles.unit}>{line.unidade}</Text>
+      <View style={styles.field}>
+        <TextInput
+          value={text}
+          onChangeText={change}
+          onBlur={restore}
+          onSubmitEditing={restore}
+          keyboardType={line.unidade === 'un' ? 'number-pad' : 'decimal-pad'}
+          selectTextOnFocus
+          style={styles.input}
+          accessibilityLabel={`${line.nome} em ${line.unidade}`}
+        />
+        <Text style={styles.unit}>{line.unidade}</Text>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
-  scroll: { paddingHorizontal: 20, paddingBottom: 32 },
-  hint: { color: C.muted, fontSize: 15, marginBottom: 12, lineHeight: 21 },
+  scroll: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 8 },
   name: { color: C.ink, fontWeight: '700', fontSize: 16 },
   reset: { color: C.accent, fontWeight: '700', fontSize: 13, marginTop: 2 },
-  input: { width: 84, height: 44, borderRadius: 12, backgroundColor: C.bg, color: C.ink, textAlign: 'right', paddingHorizontal: 10, fontSize: 17, fontWeight: '700' },
-  unit: { width: 22, color: C.muted, fontWeight: '700' },
+  field: { flexDirection: 'row', alignItems: 'center', width: 96, height: 44, borderRadius: 12, backgroundColor: C.bg, paddingRight: 10 },
+  input: { flex: 1, height: 44, color: C.ink, textAlign: 'right', paddingLeft: 8, paddingRight: 4, fontSize: 17, fontWeight: '700' },
+  unit: { color: C.muted, fontWeight: '700' },
   recalc: { marginTop: 20, borderRadius: 999, borderWidth: 2, borderColor: C.accent, paddingVertical: 14, alignItems: 'center' },
   recalcTxt: { color: C.accent, fontWeight: '800', fontSize: 16 },
 });

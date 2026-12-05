@@ -74,7 +74,6 @@ export function ListaResult({ input, lista, onRestart }: { input: ChurrascoInput
         busy={monetization.busy}
         onRemoveAds={() => void monetization.removeAds()}
         onRestore={() => void monetization.restore()}
-        onPrivacy={() => nav({ type: 'push', screen: { name: 'privacy' } })}
       />
       <CtaPressable
         enabled
