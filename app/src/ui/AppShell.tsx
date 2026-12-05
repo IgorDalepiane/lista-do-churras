@@ -1,15 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { BackHandler, Keyboard, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { stepBack } from '../domain/wizard';
 import { AnchoredBanner } from '../monetization/AnchoredBanner';
 import { findSaved, type SavedState } from '../domain/saved';
-import { backOutcome, screenKey, type Screen, type Tab } from '../nav/nav';
+import { backOutcome, screenKey, tabDirection, type Screen, type Tab } from '../nav/nav';
 import { nav, readNav, readWizard, updateWizard, useNav, useSaved } from '../store/stores';
 import { ArticleScreen } from './ArticleScreen';
 import { ContentHome } from './ContentHome';
-import { enterStepForward, useReduceMotion } from './motion';
+import { enterStepBack, enterStepForward, useReduceMotion } from './motion';
 import { PrivacyPolicy } from './PrivacyPolicy';
 import { SavedDetail } from './SavedDetail';
 import { SavedEdit } from './SavedEdit';
@@ -62,7 +62,7 @@ export function AppShell() {
             <ScreenView screen={screen} />
           </Animated.View>
         ) : (
-          <TabView tab={navState.tab} />
+          <TabView tab={navState.tab} reduceMotion={reduceMotion} />
         )}
       </View>
       <AnchoredBanner />
@@ -75,7 +75,25 @@ export function resolveTop(stack: readonly Screen[], saved: SavedState): Screen 
   return stack.findLast((s) => !('id' in s) || findSaved(saved, s.id) !== undefined);
 }
 
-function TabView({ tab }: { tab: Tab }) {
+function TabView({ tab, reduceMotion }: { tab: Tab; reduceMotion: boolean }) {
+  const lastTab = useRef(tab);
+  const direction = tabDirection(lastTab.current, tab);
+  useEffect(() => {
+    lastTab.current = tab;
+  }, [tab]);
+  const entering = reduceMotion || direction === 'none' ? undefined : direction === 'forward' ? enterStepForward : enterStepBack;
+
+  return (
+    <Animated.View key={tab} style={styles.content} entering={entering}>
+      {/* The tab slides in as one piece; its children must not replay their own mount animations. */}
+      <LayoutAnimationConfig skipEntering>
+        <TabContent tab={tab} />
+      </LayoutAnimationConfig>
+    </Animated.View>
+  );
+}
+
+function TabContent({ tab }: { tab: Tab }) {
   switch (tab) {
     case 'calculadora':
       return <Wizard />;

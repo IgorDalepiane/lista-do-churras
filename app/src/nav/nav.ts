@@ -57,6 +57,13 @@ export function screenKey(s: Screen): string {
   }
 }
 
+export type TabDirection = 'forward' | 'back' | 'none';
+
+export function tabDirection(from: Tab, to: Tab): TabDirection {
+  const delta = TABS.indexOf(to) - TABS.indexOf(from);
+  return delta > 0 ? 'forward' : delta < 0 ? 'back' : 'none';
+}
+
 export type BackOutcome = 'dismissKeyboard' | 'pop' | 'toCalculadora' | 'wizardStep' | 'exit';
 
 export function backOutcome(

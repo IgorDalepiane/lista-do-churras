@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { SavedId } from '../domain/saved';
-import { backOutcome, INITIAL_NAV, parseNav, reduceNav, serializeNav, top, type NavAction, type NavState } from './nav';
+import { backOutcome, INITIAL_NAV, parseNav, reduceNav, serializeNav, tabDirection, top, type NavAction, type NavState } from './nav';
 
 const A = 'abc123' as SavedId;
 const B = 'def456' as SavedId;
@@ -63,4 +63,12 @@ test('a última tela volta depois que o app fecha; o que não existe some', () =
   assert.deepEqual(parseNav(broken), { tab: 'churrascos', stack: [{ name: 'saved', id: A }] });
   for (const raw of [null, '{', JSON.stringify({ v: 2, tab: 'conteudo', stack: [] })]) assert.deepEqual(parseNav(raw), INITIAL_NAV);
   assert.equal(parseNav(JSON.stringify({ v: 1, tab: 'perfil', stack: [] })).tab, 'calculadora');
+});
+
+test('trocar de aba entra pelo lado da aba de destino na barra', () => {
+  assert.equal(tabDirection('calculadora', 'churrascos'), 'forward');
+  assert.equal(tabDirection('calculadora', 'conteudo'), 'forward');
+  assert.equal(tabDirection('conteudo', 'churrascos'), 'back');
+  assert.equal(tabDirection('churrascos', 'calculadora'), 'back');
+  assert.equal(tabDirection('churrascos', 'churrascos'), 'none');
 });
