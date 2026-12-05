@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">
+  <style id="theme">.fire{fill:#E04F16}.s-fire{stroke:#E04F16}.ink{fill:#1C1917}.s-ink{stroke:#1C1917}</style>
+  <defs>
+    <path id="check-path" d="M38 62 L47 71 L77 35"/>
+    <clipPath id="inside"><circle cx="52" cy="56" r="25"/></clipPath>
+    <clipPath id="above-check"><path d="M0 0 H106.2 L47 71 L0 24 Z"/></clipPath>
+    <mask id="check-gap" maskUnits="userSpaceOnUse" x="0" y="0" width="108" height="108">
+      <rect width="108" height="108" fill="#fff"/>
+      <use href="#check-path" fill="none" stroke="#000" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <g id="grate" class="layer" mask="url(#check-gap)">
+    <circle class="s-ink" fill="none" stroke-width="4.5" cx="52" cy="56" r="25"/>
+    <g clip-path="url(#inside)">
+      <path class="s-ink" fill="none" stroke-width="4" clip-path="url(#above-check)" d="M20 38 H90 M20 44.75 H90 M20 51.5 H90"/>
+    </g>
+  </g>
+  <g id="check" class="layer">
+    <use href="#check-path" class="s-fire" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
