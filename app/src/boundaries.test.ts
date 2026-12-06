@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 
 const SRC = __dirname;
@@ -27,11 +27,25 @@ test('only src/store/device.ts touches device storage', () => {
   );
 });
 
-test('domain, content and privacy stay runnable outside React Native', () => {
-  const pure = sources(SRC).filter((s) => /^(domain|content|privacy)\//.test(s.file));
-  const offenders = pure.filter((s) => imports(s.text).some((m) => m === 'react-native' || m.startsWith('expo')));
+const runtimeImports = (text: string): string[] =>
+  [...text.matchAll(/^import (?!type )[^;]*?from '([^']+)'/gms)].map((m) => m[1]);
+
+test('domain, content and privacy stay runnable outside React Native, counting what they import', () => {
+  const all = new Map(sources(SRC).map((s) => [s.file, s.text]));
+  const resolve = (from: string, spec: string) =>
+    ['.ts', '.tsx', '/index.ts'].map((ext) => join(dirname(from), spec) + ext).find((f) => all.has(f));
+  const reachesNative = (file: string, seen = new Set<string>()): boolean => {
+    if (seen.has(file)) return false;
+    seen.add(file);
+    return runtimeImports(all.get(file) ?? '').some((m) => {
+      if (!m.startsWith('.')) return m === 'react-native' || m.startsWith('expo');
+      const dep = resolve(file, m);
+      return dep !== undefined && reachesNative(dep, seen);
+    });
+  };
+  const offenders = [...all.keys()].filter((f) => /^(domain|content|privacy)\//.test(f) && reachesNative(f));
   assert.deepEqual(
-    offenders.map((s) => s.file),
+    offenders,
     [],
     'src/domain, src/content and src/privacy run under bun (scripts/build-seo.ts) and on the web policy page; move native code to src/ui or src/store',
   );
