@@ -3,13 +3,12 @@ import * as SecureStore from 'expo-secure-store';
 import type { StorageKey } from '../privacy/storage';
 
 export type DeviceSlot<S> = { load(): S; save(state: S): void };
-export type KvSlot<S> = { load(): S; save(state: S): Promise<void> };
 
 type FileKey = 'saved_churrascos';
 
 export type KvCodec<S> = { parse(raw: string | null): S; serialize(state: S): string };
 
-export function kvSlot<S>(key: Exclude<StorageKey, FileKey>, codec: KvCodec<S>): KvSlot<S> {
+export function kvSlot<S>(key: Exclude<StorageKey, FileKey>, codec: KvCodec<S>): DeviceSlot<S> {
   return {
     load() {
       // getItem throws on web and on keystore errors; both mean "nothing saved".
@@ -20,7 +19,7 @@ export function kvSlot<S>(key: Exclude<StorageKey, FileKey>, codec: KvCodec<S>):
       }
     },
     save(state) {
-      return SecureStore.setItemAsync(key, codec.serialize(state)).catch(() => {});
+      SecureStore.setItemAsync(key, codec.serialize(state)).catch(() => {});
     },
   };
 }

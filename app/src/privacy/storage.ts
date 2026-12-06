@@ -3,7 +3,6 @@ export const STORAGE = {
   ads_removed: 'Um recado de que a compra sem anúncio foi feita.',
   nav_state: 'A última tela aberta, para o app voltar nela.',
   review_prompt: 'Quantas vezes e quando o app pediu sua avaliação na loja, para não pedir de novo cedo demais.',
-  color_vision: 'A paleta de cores que você escolheu nos ajustes.',
   saved_churrascos: 'Os churrascos que você salva: nome, respostas, quantidades e os itens marcados como comprados.',
 } as const;
 
