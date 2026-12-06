@@ -27,7 +27,7 @@ import {
 } from '../domain/wizard';
 import { beforeList } from '../monetization/interstitial';
 import { useMonetization } from '../monetization/MonetizationProvider';
-import { beer, cta, hours, people as peopleCopy, restartCopy, split, STEP_NAME, titles } from './copy';
+import { beer, cta, hours, people as peopleCopy, restartCopy, settingsCopy, split, STEP_NAME, titles } from './copy';
 import { ItemIcon, PeopleIcon } from './icons';
 import {
   Checkbox,
@@ -50,7 +50,7 @@ import {
   stepMs,
   useReduceMotion,
 } from './motion';
-import { updateWizard, useWizard } from '../store/stores';
+import { nav, updateWizard, useWizard } from '../store/stores';
 import { C, TILE } from './theme';
 
 const HUNGER_OPTS = (['pouco', 'medio', 'muito'] as Hunger[]).map((id) => ({
@@ -166,6 +166,15 @@ export function Wizard() {
               {stepIndex + 1} de {steps.length} · {STEP_NAME[step]}
             </Text>
           </View>
+          <PressScale
+            style={styles.navCircle}
+            onPress={() => nav({ type: 'push', screen: { name: 'settings' } })}
+            haptic="selection"
+            accessibilityRole="button"
+            accessibilityLabel={settingsCopy.title}
+          >
+            <Ionicons name="settings-outline" size={22} color={C.ink} />
+          </PressScale>
         </View>
 
         <ScrollView

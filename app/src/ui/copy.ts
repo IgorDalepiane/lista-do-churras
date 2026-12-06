@@ -1,6 +1,7 @@
 import type { StepId } from '../domain/wizard';
 import { ADS, ADS_FIXED } from '../privacy/ads';
 import { STORAGE } from '../privacy/storage';
+import type { Vision } from './palette';
 
 export const STEP_NAME: Record<StepId, string> = {
   cortes: 'Grelha',
@@ -80,8 +81,19 @@ export const contentCopy = {
   steps: 'Modo de preparo',
   recipeMeta: (rende: string, preparo: number, cozimento: number) =>
     `Rende ${rende} · Preparo ${preparo} min · Cozimento ${cozimento} min`,
-  privacy: 'Privacidade',
+};
+
+export const settingsCopy = {
+  title: 'Ajustes',
+  colors: 'Cores',
+  reloadNote: 'O app reinicia para aplicar as cores.',
+  visions: {
+    padrao: { label: 'Padrão', hint: 'As cores originais do app.' },
+    vermelhoVerde: { label: 'Vermelho e verde', hint: 'Para protanopia e deuteranopia.' },
+    azulAmarelo: { label: 'Azul e amarelo', hint: 'Para tritanopia.' },
+  } satisfies Record<Vision, { label: string; hint: string }>,
   rate: 'Avaliar o app',
+  privacy: 'Política de privacidade',
 };
 
 export const restartCopy = {
