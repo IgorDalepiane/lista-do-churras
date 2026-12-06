@@ -1,4 +1,4 @@
-import { C } from '../ui/theme';
+import { colorsFor } from '../ui/palette';
 import { inlineText, TIPO_LABEL, type Article, type Block, type Inline } from './model';
 import type { ArticleSlug } from './slugs';
 
@@ -263,6 +263,8 @@ function dataLonga(d: string): string {
 function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
+
+const C = colorsFor('padrao');
 
 const CSS = `*{box-sizing:border-box}body{margin:0;background:${C.bg};color:${C.ink};font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header,main,footer{max-width:720px;margin:0 auto;padding:0 20px}header{padding-top:20px}

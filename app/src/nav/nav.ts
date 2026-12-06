@@ -8,7 +8,8 @@ export type Screen =
   | { readonly name: 'saved'; readonly id: SavedId }
   | { readonly name: 'savedEdit'; readonly id: SavedId }
   | { readonly name: 'article'; readonly slug: ArticleSlug }
-  | { readonly name: 'privacy' };
+  | { readonly name: 'privacy' }
+  | { readonly name: 'settings' };
 
 export type NavState = { readonly tab: Tab; readonly stack: readonly Screen[] };
 
@@ -53,6 +54,7 @@ export function screenKey(s: Screen): string {
     case 'article':
       return `${s.name}:${s.slug}`;
     case 'privacy':
+    case 'settings':
       return s.name;
   }
 }
@@ -108,7 +110,8 @@ function parseScreen(raw: unknown): Screen | undefined {
       return slug ? { name: 'article', slug } : undefined;
     }
     case 'privacy':
-      return { name: 'privacy' };
+    case 'settings':
+      return { name: raw.name };
     default:
       return undefined;
   }
