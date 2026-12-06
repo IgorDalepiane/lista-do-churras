@@ -22,7 +22,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
 
 function Row({ icon, label, onPress }: { icon: 'lock-closed-outline' | 'star-outline'; label: string; onPress: () => void }) {
   return (
-    <PressScale haptic="selection" onPress={onPress} style={styles.row} accessibilityRole="button">
+    <PressScale haptic="selection" onPress={onPress} style={styles.row} accessibilityRole="button" accessibilityLabel={label}>
       <Ionicons name={icon} size={20} color={C.ink} />
       <Text style={[styles.rowTxt, styles.rowBody]}>{label}</Text>
       <Ionicons name="chevron-forward" size={18} color={C.muted} />
