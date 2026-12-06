@@ -1,0 +1,40 @@
+import { Ionicons } from '@expo/vector-icons';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { openStoreListing } from '../review/askReview';
+import { nav } from '../store/stores';
+import { settingsCopy } from './copy';
+import { PressScale, ScreenHeader } from './kit';
+import { C } from './theme';
+
+export function Settings({ onBack }: { onBack: () => void }) {
+  return (
+    <View style={styles.root}>
+      <ScreenHeader title={settingsCopy.title} onBack={onBack} />
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.card}>
+          <Row icon="star-outline" label={settingsCopy.rate} onPress={() => void openStoreListing()} />
+          <Row icon="lock-closed-outline" label={settingsCopy.privacy} onPress={() => nav({ type: 'push', screen: { name: 'privacy' } })} />
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function Row({ icon, label, onPress }: { icon: 'lock-closed-outline' | 'star-outline'; label: string; onPress: () => void }) {
+  return (
+    <PressScale haptic="selection" onPress={onPress} style={styles.row} accessibilityRole="button" accessibilityLabel={label}>
+      <Ionicons name={icon} size={20} color={C.ink} />
+      <Text style={[styles.rowTxt, styles.rowBody]}>{label}</Text>
+      <Ionicons name="chevron-forward" size={18} color={C.muted} />
+    </PressScale>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: C.bg },
+  scroll: { paddingHorizontal: 20, paddingBottom: 32, gap: 12 },
+  card: { backgroundColor: C.card, borderRadius: 20, paddingVertical: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },
+  rowBody: { flex: 1 },
+  rowTxt: { color: C.ink, fontWeight: '700', fontSize: 16 },
+});

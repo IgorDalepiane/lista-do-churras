@@ -53,6 +53,8 @@ test('a última tela volta depois que o app fecha; o que não existe some', () =
     { type: 'tab', tab: 'churrascos' },
     { type: 'push', screen: { name: 'saved', id: A } },
     { type: 'push', screen: { name: 'article', slug: 'churrasco-para-20-pessoas' } },
+    { type: 'push', screen: { name: 'privacy' } },
+    { type: 'push', screen: { name: 'settings' } },
   ]);
   assert.deepEqual(parseNav(serializeNav(s)), s);
   const broken = JSON.stringify({

@@ -80,8 +80,12 @@ export const contentCopy = {
   steps: 'Modo de preparo',
   recipeMeta: (rende: string, preparo: number, cozimento: number) =>
     `Rende ${rende} · Preparo ${preparo} min · Cozimento ${cozimento} min`,
-  privacy: 'Privacidade',
+};
+
+export const settingsCopy = {
+  title: 'Ajustes',
   rate: 'Avaliar o app',
+  privacy: 'Política de privacidade',
 };
 
 export const restartCopy = {

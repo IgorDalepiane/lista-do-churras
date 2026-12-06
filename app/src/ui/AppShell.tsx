@@ -14,6 +14,7 @@ import { PrivacyPolicy } from './PrivacyPolicy';
 import { SavedDetail } from './SavedDetail';
 import { SavedEdit } from './SavedEdit';
 import { SavedList } from './SavedList';
+import { Settings } from './Settings';
 import { TabBar } from './TabBar';
 import { C } from './theme';
 import { Wizard } from './Wizard';
@@ -113,6 +114,8 @@ function ScreenView({ screen }: { screen: Screen }) {
       return <ArticleScreen screen={screen} />;
     case 'privacy':
       return <PrivacyPolicy onBack={() => nav({ type: 'pop' })} />;
+    case 'settings':
+      return <Settings onBack={() => nav({ type: 'pop' })} />;
   }
 }
 
