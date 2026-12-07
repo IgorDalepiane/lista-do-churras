@@ -5,7 +5,7 @@ The list screen shows how much to buy: a hero with total kg of meat, people and 
 ## Sub-features
 
 - `lista-hero` shows `SEU CHURRASCO PRECISA DE`, the kg total, `de carne no total` and `N pessoas · H h de fogo`.
-- `lista-rows` shows each item as `Comprar <quantidade>` under its section.
+- `lista-rows` shows each item's name and quantity in one surface per section. The row label reads `<nome>, <quantidade>`.
 - `lista-copy` copies the list. The button flips to `Copiado`.
 - `lista-share` opens the Android share sheet with the list text.
 - `lista-save` saves it. See [churrascos-salvos.md](./churrascos-salvos.md).
@@ -24,7 +24,7 @@ Preconditions:
 - The app shows `9 de 9 · Lista`.
 
 - **Hero.** `$U dump | head -12` shows the kicker, the kg total and the meta line.
-- **Rows.** `$U dump` shows section names in capitals (`CARNE`, `BEBIDA`) and `Comprar <qty>` lines, for example `Picanha` / `Comprar 2,16 kg`.
+- **Rows.** `$U dump` shows section names in capitals (`CARNE`, `BEBIDA`) and one row per item labelled `<nome>, <qty>`, for example `Picanha, 2,16 kg`.
 - **Copy.** `$U scrollto "Copiar lista" && $U tap "Copiar lista"`. The label becomes `Copiado`. Read the clipboard with `adb shell cmd clipboard get-primary-clip` where the image supports it.
 - **Share.** `$U tap Compartilhar`. The resumed activity becomes the system chooser. Close it with `adb shell input keyevent KEYCODE_BACK`.
 - **Proof.** `$U shot` of the hero, the rows and the copied state.

@@ -50,16 +50,19 @@ export function SavedDetail({ screen }: { screen: { name: 'saved'; id: SavedId }
         {groupItens(lines).map((g) => (
           <View key={g.secao} style={styles.section}>
             <Text style={styles.sectionTitle}>{SECAO_LABEL[g.secao]}</Text>
-            {g.itens.map((l) => (
-              <CheckRow
-                key={l.id}
-                line={l}
-                onPress={() => {
-                  saved({ type: 'setComprado', id: c.id, item: l.id, comprado: !l.comprado });
-                  if (!l.comprado && p.comprados + 1 === p.total) void reviewAfterSuccess();
-                }}
-              />
-            ))}
+            <View style={styles.group}>
+              {g.itens.map((l, i) => (
+                <CheckRow
+                  key={l.id}
+                  line={l}
+                  divided={i > 0}
+                  onPress={() => {
+                    saved({ type: 'setComprado', id: c.id, item: l.id, comprado: !l.comprado });
+                    if (!l.comprado && p.comprados + 1 === p.total) void reviewAfterSuccess();
+                  }}
+                />
+              ))}
+            </View>
           </View>
         ))}
 
@@ -85,12 +88,12 @@ export function SavedDetail({ screen }: { screen: { name: 'saved'; id: SavedId }
   );
 }
 
-function CheckRow({ line, onPress }: { line: SavedLine; onPress: () => void }) {
+function CheckRow({ line, divided, onPress }: { line: SavedLine; divided: boolean; onPress: () => void }) {
   return (
     <PressScale
       haptic="light"
       onPress={onPress}
-      style={[styles.row, line.comprado && styles.rowDone]}
+      style={[styles.row, divided && styles.divided, line.comprado && styles.rowDone]}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: line.comprado }}
       accessibilityLabel={`${line.nome}, ${formatQty(line.quantidade, line.unidade)}`}
@@ -137,7 +140,9 @@ const styles = StyleSheet.create({
   fill: { height: 8, backgroundColor: C.ok },
   section: { marginTop: 18 },
   sectionTitle: { color: C.muted, fontWeight: '800', fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', marginBottom: 8 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, borderRadius: 16, paddingVertical: 12, paddingHorizontal: 14, marginBottom: 8, minHeight: 52 },
+  group: { backgroundColor: C.card, borderRadius: 20, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, minHeight: 52 },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   rowDone: { opacity: 0.6 },
   box: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: C.line, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: C.ok, borderColor: C.ok },

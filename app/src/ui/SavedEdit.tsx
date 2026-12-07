@@ -23,13 +23,16 @@ export function SavedEdit({ screen }: { screen: { name: 'savedEdit'; id: SavedId
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScreenHeader title={savedCopy.editTitle} onBack={() => nav({ type: 'pop' })} />
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        {savedLines(c).map((l) => (
-          <QtyRow
-            key={l.id}
-            line={l}
-            onCommit={(quantidade) => saved({ type: 'setQuantidade', id, item: l.id, quantidade })}
-          />
-        ))}
+        <View style={styles.group}>
+          {savedLines(c).map((l, i) => (
+            <QtyRow
+              key={l.id}
+              line={l}
+              divided={i > 0}
+              onCommit={(quantidade) => saved({ type: 'setQuantidade', id, item: l.id, quantidade })}
+            />
+          ))}
+        </View>
         <PressScale haptic="selection" onPress={recalc} style={styles.recalc} accessibilityRole="button">
           <Text style={styles.recalcTxt}>{savedCopy.recalc}</Text>
         </PressScale>
@@ -38,7 +41,7 @@ export function SavedEdit({ screen }: { screen: { name: 'savedEdit'; id: SavedId
   );
 }
 
-function QtyRow({ line, onCommit }: { line: SavedLine; onCommit: (q: number) => void }) {
+function QtyRow({ line, divided, onCommit }: { line: SavedLine; divided: boolean; onCommit: (q: number) => void }) {
   const { quantidade, unidade } = line;
   const [text, setText] = useState(() => formatNum(quantidade, unidade));
   useEffect(() => {
@@ -51,7 +54,7 @@ function QtyRow({ line, onCommit }: { line: SavedLine; onCommit: (q: number) => 
   };
   const restore = () => setText(formatNum(quantidade, unidade));
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, divided && styles.divided]}>
       <ItemIcon id={line.id} size={26} />
       <View style={{ flex: 1 }}>
         <Text style={styles.name}>{line.nome}</Text>
@@ -81,7 +84,9 @@ function QtyRow({ line, onCommit }: { line: SavedLine; onCommit: (q: number) => 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: C.bg },
   scroll: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: C.card, borderRadius: 16, paddingVertical: 10, paddingHorizontal: 14, marginBottom: 8 },
+  group: { backgroundColor: C.card, borderRadius: 20, overflow: 'hidden' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14 },
+  divided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.line },
   name: { color: C.ink, fontWeight: '700', fontSize: 16 },
   reset: { color: C.accent, fontWeight: '700', fontSize: 13, marginTop: 2 },
   field: { flexDirection: 'row', alignItems: 'center', width: 96, height: 44, borderRadius: 12, backgroundColor: C.bg, paddingRight: 10 },
