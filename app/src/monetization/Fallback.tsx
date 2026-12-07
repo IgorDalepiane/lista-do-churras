@@ -14,7 +14,6 @@ export type PayProps = {
 export function PaywallCard({ priceLabel, busy, onRemoveAds, onRestore }: PayProps) {
   return (
     <View style={styles.card} accessibilityLabel={adsCopy.title}>
-      <Text style={styles.kicker}>{adsCopy.kicker}</Text>
       <Text style={styles.title}>{adsCopy.title}</Text>
       <View style={styles.priceRow}>
         <Text style={styles.price}>{priceLabel}</Text>
@@ -53,14 +52,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.line,
   },
-  kicker: {
-    color: C.accent,
-    fontWeight: '700',
-    fontSize: 12,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-  },
-  title: { color: C.ink, fontWeight: '800', fontSize: 22, marginTop: 8, letterSpacing: -0.4 },
+  title: { color: C.ink, fontWeight: '800', fontSize: 22, letterSpacing: -0.4 },
   priceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', columnGap: 8, marginTop: 10 },
   price: { color: C.ink, fontWeight: '800', fontSize: 28 },
   priceNote: { color: C.muted, fontSize: 14 },

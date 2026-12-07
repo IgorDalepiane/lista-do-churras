@@ -133,7 +133,6 @@ export const listaCopy = {
 };
 
 export const adsCopy = {
-  kicker: 'Pague uma vez',
   title: 'Churrasco sem anúncio',
   priceNote: 'uma vez só, sem mensalidade',
   body: 'Os anúncios somem de vez. Vale em todo aparelho com a mesma conta da loja.',

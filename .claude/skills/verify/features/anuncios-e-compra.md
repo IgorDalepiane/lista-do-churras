@@ -6,7 +6,7 @@ The free app shows an AdMob banner anchored above the tab bar and, from the seco
 
 - `ads-banner` shows the anchored banner once consent allows it.
 - `ads-interstitial` shows at most one interstitial per session, before the list, starting with the second list request.
-- `ads-card` shows `PAGUE UMA VEZ`, `Churrasco sem anúncio`, the price, `uma vez só, sem mensalidade` and `Remover anúncios`.
+- `ads-card` shows `Churrasco sem anúncio`, the price, `uma vez só, sem mensalidade` and `Remover anúncios`.
 - `ads-buy` starts the Play purchase from `Remover anúncios`.
 - `ads-restore` re-grants ad-free from the store account with no button on Android.
 - `ads-removed` hides the banner, the interstitial and the card after a purchase.
