@@ -28,7 +28,7 @@ import {
 import { beforeList } from '../monetization/interstitial';
 import { useMonetization } from '../monetization/MonetizationProvider';
 import { beer, cta, hours, people as peopleCopy, restartCopy, settingsCopy, split, STEP_NAME, titles } from './copy';
-import { ItemIcon, PeopleIcon } from './icons';
+import { ItemIcon } from './icons';
 import {
   Checkbox,
   Counter,
@@ -51,7 +51,7 @@ import {
   useReduceMotion,
 } from './motion';
 import { nav, updateWizard, useWizard } from '../store/stores';
-import { C, TILE } from './theme';
+import { C } from './theme';
 
 const HUNGER_OPTS = (['pouco', 'medio', 'muito'] as Hunger[]).map((id) => ({
   id,
@@ -190,12 +190,11 @@ export function Wizard() {
                   <View key={g.grupo} style={styles.cutGroup}>
                     <GroupLabel>{CUT_GROUP_LABEL[g.grupo]}</GroupLabel>
                     <Grid>
-                      {g.ids.map((id, i) => (
+                      {g.ids.map((id) => (
                         <SelectCard
                           key={id}
                           icon={<ItemIcon id={id} />}
                           label={CUTS[id].nome}
-                          tint={TILE[i % TILE.length]}
                           on={a.corteIds.includes(id)}
                           onPress={() => toggleCut(id)}
                         />
@@ -209,12 +208,11 @@ export function Wizard() {
             {step === 'acompanhamentos' && (
               <Screen title={titles.acompanhamentos}>
                 <Grid>
-                  {SIDE_IDS.map((id, i) => (
+                  {SIDE_IDS.map((id) => (
                     <SelectCard
                       key={id}
                       icon={<ItemIcon id={id} />}
                       label={SIDES[id].nome}
-                      tint={TILE[i % TILE.length]}
                       on={a.acompanhamentoIds.includes(id)}
                       onPress={() => toggleSide(id)}
                     />
@@ -225,9 +223,9 @@ export function Wizard() {
 
             {step === 'gente' && (
               <Screen title={titles.gente}>
-                <PeopleRow kind="h" label={peopleCopy.homens} value={a.homens} onChange={(n) => edit({ homens: n })} />
-                <PeopleRow kind="m" label={peopleCopy.mulheres} value={a.mulheres} onChange={(n) => edit({ mulheres: n })} />
-                <PeopleRow kind="c" label={peopleCopy.criancas} value={a.criancas} onChange={(n) => edit({ criancas: n })} />
+                <PeopleRow label={peopleCopy.homens} value={a.homens} onChange={(n) => edit({ homens: n })} />
+                <PeopleRow label={peopleCopy.mulheres} value={a.mulheres} onChange={(n) => edit({ mulheres: n })} />
+                <PeopleRow label={peopleCopy.criancas} value={a.criancas} onChange={(n) => edit({ criancas: n })} />
                 <Text style={styles.liveTotal}>{peopleCopy.live(peopleCount)}</Text>
               </Screen>
             )}
@@ -440,24 +438,17 @@ function SplitCard({
 }
 
 function PeopleRow({
-  kind,
   label,
   value,
   onChange,
 }: {
-  kind: 'h' | 'm' | 'c';
   label: string;
   value: number;
   onChange: (n: number) => void;
 }) {
   return (
     <View style={styles.peopleCard}>
-      <View style={styles.peopleHead}>
-        <View style={styles.peopleIcon}>
-          <PeopleIcon kind={kind} size={22} />
-        </View>
-        <Text style={styles.peopleLabel}>{label}</Text>
-      </View>
+      <Text style={styles.peopleLabel}>{label}</Text>
       <Counter value={value} onChange={onChange} min={0} />
     </View>
   );
@@ -512,20 +503,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   peopleCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     backgroundColor: C.card,
     borderRadius: 20,
     padding: 16,
     marginBottom: 12,
     gap: 10,
-  },
-  peopleHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 8 },
-  peopleIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: C.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   peopleLabel: { color: C.ink, fontWeight: '700', fontSize: 16 },
   hungerCard: {

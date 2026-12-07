@@ -62,9 +62,11 @@ export function ListaResult({ input, lista, onRestart }: { input: ChurrascoInput
       {groupItens(lista.itens).map((g) => (
         <View key={g.secao} style={styles.section}>
           <Text style={styles.sectionTitle}>{SECAO_LABEL[g.secao]}</Text>
-          {g.itens.map((item) => (
-            <ListaRow key={item.id} item={item} />
-          ))}
+          <View style={styles.group}>
+            {g.itens.map((item, i) => (
+              <ListaRow key={item.id} item={item} divided={i > 0} />
+            ))}
+          </View>
         </View>
       ))}
 
@@ -152,6 +154,7 @@ export const styles = StyleSheet.create({
     textTransform: 'uppercase',
     marginBottom: 8,
   },
+  group: { backgroundColor: C.card, borderRadius: 20, overflow: 'hidden' },
   first: { marginTop: 28 },
   cta: { backgroundColor: C.ink, borderRadius: 999, paddingVertical: 16, alignItems: 'center' },
   ctaTxt: { color: C.card, fontWeight: '800', fontSize: 16 },

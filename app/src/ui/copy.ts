@@ -129,11 +129,9 @@ export const listaCopy = {
   ofMeat: 'de carne no total',
   meta: (n: number, h: number) =>
     `${n} ${n === 1 ? 'pessoa' : 'pessoas'} · ${h} h de fogo`,
-  buy: 'Comprar',
 };
 
 export const adsCopy = {
-  kicker: 'Pague uma vez',
   title: 'Churrasco sem anúncio',
   priceNote: 'uma vez só, sem mensalidade',
   body: 'Os anúncios somem de vez. Vale em todo aparelho com a mesma conta da loja.',
@@ -147,7 +145,7 @@ const bullets = (lines: readonly string[]) => lines.map((l) => `• ${l}`).join(
 export const privacy = {
   title: 'Privacidade',
   intro:
-    'Lista do Churras calcula a compra do churrasco no seu aparelho. Não tem conta e não tem nuvem de lista.',
+    'Lista do Churras calcula a compra do churrasco e guarda a lista no seu aparelho. Não tem conta.',
   sections: [
     {
       heading: 'O que fica no aparelho',
@@ -171,7 +169,7 @@ export const privacy = {
     },
     {
       heading: 'O que a gente não faz',
-      body: 'Não criamos conta. Não enviamos suas respostas. Não tem Pix neste app. Não vendemos lista de convidados.',
+      body: 'Não criamos conta. Não enviamos suas respostas nem suas listas.',
     },
   ],
 };
