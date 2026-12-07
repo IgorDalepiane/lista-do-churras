@@ -144,13 +144,11 @@ export function GroupLabel({ children }: { children: string }) {
 export function SelectCard({
   icon,
   label,
-  tint,
   on,
   onPress,
 }: {
   icon: ReactNode;
   label: string;
-  tint: string;
   on: boolean;
   onPress: () => void;
 }) {
@@ -169,7 +167,7 @@ export function SelectCard({
           <Text style={styles.checkTxt}>✓</Text>
         </Animated.View>
       ) : null}
-      <View style={[styles.iconBox, { backgroundColor: tint }]}>{icon}</View>
+      <View style={styles.iconBox}>{icon}</View>
       <Text style={[styles.tileLabel, !on && styles.tileLabelOff]}>{label}</Text>
     </PressScale>
   );
@@ -365,7 +363,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkTxt: { color: C.card, fontSize: 12, fontWeight: '800' },
-  iconBox: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  iconBox: { width: 56, height: 56, borderRadius: 16, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' },
   tileLabel: { color: C.ink, fontWeight: '700', textAlign: 'center' },
   tileLabelOff: { color: C.muted, fontWeight: '600' },
   radio: {

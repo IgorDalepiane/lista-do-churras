@@ -51,7 +51,7 @@ import {
   useReduceMotion,
 } from './motion';
 import { nav, updateWizard, useWizard } from '../store/stores';
-import { C, TILE } from './theme';
+import { C } from './theme';
 
 const HUNGER_OPTS = (['pouco', 'medio', 'muito'] as Hunger[]).map((id) => ({
   id,
@@ -190,12 +190,11 @@ export function Wizard() {
                   <View key={g.grupo} style={styles.cutGroup}>
                     <GroupLabel>{CUT_GROUP_LABEL[g.grupo]}</GroupLabel>
                     <Grid>
-                      {g.ids.map((id, i) => (
+                      {g.ids.map((id) => (
                         <SelectCard
                           key={id}
                           icon={<ItemIcon id={id} />}
                           label={CUTS[id].nome}
-                          tint={TILE[i % TILE.length]}
                           on={a.corteIds.includes(id)}
                           onPress={() => toggleCut(id)}
                         />
@@ -209,12 +208,11 @@ export function Wizard() {
             {step === 'acompanhamentos' && (
               <Screen title={titles.acompanhamentos}>
                 <Grid>
-                  {SIDE_IDS.map((id, i) => (
+                  {SIDE_IDS.map((id) => (
                     <SelectCard
                       key={id}
                       icon={<ItemIcon id={id} />}
                       label={SIDES[id].nome}
-                      tint={TILE[i % TILE.length]}
                       on={a.acompanhamentoIds.includes(id)}
                       onPress={() => toggleSide(id)}
                     />
