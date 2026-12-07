@@ -1,4 +1,4 @@
-import { Image, Text, type ImageSourcePropType } from 'react-native';
+import { Image, type ImageSourcePropType } from 'react-native';
 import type { ItemId } from '../domain/catalog';
 
 const ICONS: Record<ItemId, ImageSourcePropType> = {
@@ -33,10 +33,4 @@ const ICONS: Record<ItemId, ImageSourcePropType> = {
 
 export function ItemIcon({ id, size = 28 }: { id: ItemId; size?: number }) {
   return <Image source={ICONS[id]} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />;
-}
-
-const PEOPLE_EMOJI = { h: '👨', m: '👩', c: '🧒' } as const;
-
-export function PeopleIcon({ kind, size = 28 }: { kind: 'h' | 'm' | 'c'; size?: number }) {
-  return <Text style={{ fontSize: size, lineHeight: size + 6 }}>{PEOPLE_EMOJI[kind]}</Text>;
 }
