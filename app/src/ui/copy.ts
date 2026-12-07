@@ -129,7 +129,6 @@ export const listaCopy = {
   ofMeat: 'de carne no total',
   meta: (n: number, h: number) =>
     `${n} ${n === 1 ? 'pessoa' : 'pessoas'} · ${h} h de fogo`,
-  buy: 'Comprar',
 };
 
 export const adsCopy = {

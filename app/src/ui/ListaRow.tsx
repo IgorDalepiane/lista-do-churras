@@ -1,23 +1,19 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { ListaItem } from '../domain/types';
 import { formatQty } from '../domain/format';
-import { listaCopy } from './copy';
 import { ItemIcon } from './icons';
 import { C } from './theme';
 
 export function ListaRow({ item }: { item: ListaItem }) {
+  const qty = formatQty(item.quantidade, item.unidade);
   return (
-    <View style={styles.card}>
+    <View style={styles.card} accessible accessibilityLabel={`${item.nome}, ${qty}`}>
       <View style={styles.head}>
         <View style={styles.iconWrap}>
           <ItemIcon id={item.id} size={22} />
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.name}>{item.nome}</Text>
-          <Text style={styles.buy}>
-            {listaCopy.buy} <Text style={styles.qty}>{formatQty(item.quantidade, item.unidade)}</Text>
-          </Text>
-        </View>
+        <Text style={styles.name}>{item.nome}</Text>
+        <Text style={styles.qty}>{qty}</Text>
       </View>
     </View>
   );
@@ -39,7 +35,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  name: { color: C.ink, fontWeight: '800', fontSize: 16 },
-  buy: { color: C.muted, fontSize: 15, marginTop: 2 },
-  qty: { color: C.ink, fontWeight: '800' },
+  name: { flex: 1, color: C.ink, fontWeight: '700', fontSize: 16 },
+  qty: { color: C.ink, fontWeight: '800', fontSize: 16 },
 });
