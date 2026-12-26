@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { type ReactNode, useEffect } from 'react';
 import { Pressable, type PressableProps, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, {

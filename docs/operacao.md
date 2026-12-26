@@ -19,7 +19,15 @@ Nenhum valor aqui é segredo. Chaves e senhas nunca entram no repo.
 4. O EAS não escreve notas de versão. Notas PT-BR e promoção entre faixas saem pela Play API (androidpublisher v3, edits) com a chave da service account. Ids das faixas: `production`, `beta` (teste aberto), `alpha` (teste fechado), `internal`.
 5. Configurar a chave no EAS pede o menu interativo `eas credentials -p android` (production > Google Service Account > Play Store Submissions > Set up). Dá para conduzir esse menu com `expect`, gravando a saída num arquivo.
 
-Builds até 2026-12-05: build 5 é a 1.1.0 (commit `dd645c0`), a primeira com churrascos salvos, Conteúdo e pedido de avaliação. Build 6 é a 1.2.0 (commit `8bc0a03`), com o módulo nativo `system-theme` e a splash nova.
+Builds até 2026-12-26: build 5 é a 1.1.0 (commit `dd645c0`), a primeira com churrascos salvos, Conteúdo e pedido de avaliação. Build 6 é a 1.2.0 (commit `8bc0a03`), com o módulo nativo `system-theme` e a splash nova. Build 7 é a 1.3.0 (commit `1ce05b4`), com a compra pausada. Build 8 é a 1.3.1 (commit `f39daaf`), a primeira com R8.
+
+## Tamanho e R8
+
+- O build release passa pelo R8 com otimização e redução de recursos (`expo-build-properties` em `app/app.config.ts` e o plugin `app/plugins/withLeanRelease.js`). Um módulo nativo novo pode quebrar só no release. Rode a verificação de release do skill `verify` antes de publicar.
+- Importe ícones por `@expo/vector-icons/Ionicons`. O import de `@expo/vector-icons` põe as 19 fontes no app (2 MB).
+- O plugin desliga os decodificadores de GIF e WebP do Fresco. WebP estático funciona, porque o Android decodifica. Para mostrar um GIF ou um WebP animado, religue a propriedade no plugin.
+- O arquivo de mapeamento do R8 vai dentro do AAB, então a Play já mostra os stack traces com os nomes reais.
+- Para medir como a Play mede: `bundletool build-apks` e `bundletool get-size total --device-spec=<spec>.json`.
 
 ## Atualização OTA
 
@@ -57,7 +65,7 @@ A arte do PR #11 foi enviada para revisão em 2026-12-05.
 - Em 2026-12-04 as unidades reais devolveram HTTP 400 e no-fill num build release no emulador de teste, enquanto as unidades reais de um concorrente preenchiam no mesmo aparelho. O código foi descartado como causa: o bundle tem os ids reais e `adsUseTestUnits: false`. A causa está no estado da conta ou do app no console do AdMob. Comece por lá e só repita o teste de release depois de uma mudança no console.
 - O `app-ads.txt` que o AdMob lê é o de `https://fellsoftware.com/app-ads.txt`, porque o site do desenvolvedor na Play é fellsoftware.com. Ele mora no repositório do site da Fell Software (Cloudflare Pages publica o `main`). A cópia em `lista-do-churras.expo.app` nunca é lida pelo AdMob.
 
-- A compra "Remover anúncios" está pausada desde a 1.3.0, porque a conta do AdMob foi recusada duas vezes sem motivo (2026-12-26) e sem anúncio não há o que remover. Quando os anúncios aparecerem num aparelho real, mude `REMOVE_ADS_FOR_SALE` para `true` em `app/src/monetization/sale.ts` e publique um OTA para o runtime 1.3.0. Quem já comprou continua sem anúncio.
+- A compra "Remover anúncios" está pausada desde a 1.3.0, porque a conta do AdMob foi recusada duas vezes sem motivo (2026-12-26) e sem anúncio não há o que remover. Quando os anúncios aparecerem num aparelho real, mude `REMOVE_ADS_FOR_SALE` para `true` em `app/src/monetization/sale.ts` e publique um OTA para o runtime da versão em produção (1.3.1). Quem já comprou continua sem anúncio.
 
 ## Web (EAS Hosting)
 

@@ -65,6 +65,12 @@ const config: ExpoConfig = {
       {
         android: {
           kotlinVersion: '2.3.20',
+          enableMinifyInReleaseBuilds: true,
+          enableShrinkResourcesInReleaseBuilds: true,
+          packagingOptions: {
+            // 1.2 MB of post-quantum tables. expo-updates uses BouncyCastle only to parse certificates.
+            exclude: ['org/bouncycastle/pqc/**'],
+          },
           extraProguardRules:
             '-keep class com.google.android.gms.internal.consent_sdk.** { *; }',
         },
@@ -76,6 +82,7 @@ const config: ExpoConfig = {
         kotlinVersion: '2.3.20',
       },
     ],
+    './plugins/withLeanRelease',
     'expo-iap',
     'expo-updates',
     [
