@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { formatQty } from '../domain/format';
 import { carneKg, progresso, type SavedChurrasco } from '../domain/saved';
