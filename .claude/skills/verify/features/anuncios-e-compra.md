@@ -2,6 +2,8 @@
 
 The free app shows an AdMob banner anchored above the tab bar and, from the second list a session asks for, one interstitial before the list. The list screen carries a card that sells `Churrasco sem anúncio` as a one-time Play purchase. A purchase on the same store account restores on its own at launch and when the app returns to the foreground. iOS also shows `Restaurar compra`.
 
+The card shows only while `REMOVE_ADS_FOR_SALE` in `app/src/monetization/sale.ts` is `true`. While it is `false`, `$U dump | grep -c 'Remover anúncios'` prints `0` on the list screen, and `ads-card` and `ads-buy` do not apply.
+
 ## Sub-features
 
 - `ads-banner` shows the anchored banner once consent allows it.

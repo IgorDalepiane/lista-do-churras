@@ -57,6 +57,8 @@ A arte do PR #11 foi enviada para revisão em 2026-12-05.
 - Em 2026-12-04 as unidades reais devolveram HTTP 400 e no-fill num build release no emulador de teste, enquanto as unidades reais de um concorrente preenchiam no mesmo aparelho. O código foi descartado como causa: o bundle tem os ids reais e `adsUseTestUnits: false`. A causa está no estado da conta ou do app no console do AdMob. Comece por lá e só repita o teste de release depois de uma mudança no console.
 - O `app-ads.txt` que o AdMob lê é o de `https://fellsoftware.com/app-ads.txt`, porque o site do desenvolvedor na Play é fellsoftware.com. Ele mora no repositório do site da Fell Software (Cloudflare Pages publica o `main`). A cópia em `lista-do-churras.expo.app` nunca é lida pelo AdMob.
 
+- A compra "Remover anúncios" está pausada desde a 1.3.0, porque a conta do AdMob foi recusada duas vezes sem motivo (2026-12-26) e sem anúncio não há o que remover. Quando os anúncios aparecerem num aparelho real, mude `REMOVE_ADS_FOR_SALE` para `true` em `app/src/monetization/sale.ts` e publique um OTA para o runtime 1.3.0. Quem já comprou continua sem anúncio.
+
 ## Web (EAS Hosting)
 
 - `bun run export:web` roda `expo export --platform web` e depois `scripts/build-seo.ts`, que gera as páginas de artigo em `dist/artigos/`, o `sitemap.xml` e o `robots.txt`. `bun run check:web` confere a saída.
