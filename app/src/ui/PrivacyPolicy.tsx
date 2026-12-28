@@ -10,7 +10,6 @@ export function PrivacyPolicy({ onBack, footer }: { onBack?: () => void; footer?
       {onBack ? <ScreenHeader title={privacy.title} onBack={onBack} /> : null}
       <ScrollView contentContainerStyle={styles.scroll}>
         {onBack ? null : <Text style={styles.title}>{privacy.title}</Text>}
-        <Text style={styles.body}>{privacy.intro}</Text>
         {privacy.sections.map((s) => (
           <View key={s.heading} style={styles.block}>
             <Text style={styles.heading}>{s.heading}</Text>
