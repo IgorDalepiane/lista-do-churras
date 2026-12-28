@@ -24,7 +24,7 @@ Preconditions:
 - **Home.** `$U tap Conteúdo`. `$U dump` shows the title `Conteúdo` and entries with `min de leitura`.
 - **Article.** `$U tap "~min de leitura"` opens the first entry. `$U scrollto "Calcular meu churrasco"` reaches the call to action.
 - **CTA.** `$U tap "Calcular meu churrasco"`. The Calculadora tab is active.
-- **Privacy.** On the Calculadora tab, `$U tap Ajustes`, then `$U tap "Política de privacidade"`. The screen shows the `Privacidade` sections, including `Compra na loja`.
+- **Privacy.** On the Calculadora tab, `$U tap Ajustes`, then `$U tap "Política de privacidade"`. The screen shows the `Privacidade` sections, from `No seu celular` to `Contato`.
 - **Rate.** On Ajustes, `$U tap "Avaliar o app"`. The resumed activity is the Play Store. Return with `KEYCODE_BACK`.
 - **Proof.** `$U shot` of the home, one article, the privacy page and the activity after rate.
 

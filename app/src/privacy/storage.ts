@@ -1,9 +1,10 @@
+/** What the policy calls each thing the app saves. The policy lists them in this order. */
 export const STORAGE = {
-  wizard_progress: 'As respostas da calculadora (gente, fome, horas, cortes, bebida), para a conta voltar se o app fechar.',
-  ads_removed: 'Um recado de que a compra sem anúncio foi feita.',
-  nav_state: 'A última tela aberta, para o app voltar nela.',
-  review_prompt: 'Quantas vezes e quando o app pediu sua avaliação na loja, para não pedir de novo cedo demais.',
-  saved_churrascos: 'Os churrascos que você salva: nome, respostas, quantidades e os itens marcados como comprados.',
+  wizard_progress: 'suas respostas',
+  saved_churrascos: 'seus churrascos',
+  nav_state: 'a última tela aberta',
+  ads_removed: 'a compra sem anúncios',
+  review_prompt: 'quando pediu sua avaliação',
 } as const;
 
 export type StorageKey = keyof typeof STORAGE;

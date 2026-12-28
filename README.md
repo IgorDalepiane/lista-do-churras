@@ -46,4 +46,4 @@ Ainda **não há conta AdMob**. Enquanto isso, todos os builds usam anúncio de 
 - [ ] Conta AdMob + app Android (App ID `ca-app-pub-…~…`) + unidade de banner; App ID iOS quando existir iOS
 - [ ] Trocar as constantes de AdMob em `app.config.ts` (`ADS_USE_TEST_UNITS=false` e IDs reais) e gerar **novo AAB**
 - [ ] Produto IAP `lista_sem_anuncio` na Play Console (SKU já escolhido; preço e ficha ainda são tarefa da loja)
-- [ ] URL pública da política de privacidade (Data safety da Play); o texto dentro do app não substitui essa URL
+- [x] URL pública da política de privacidade: `https://fellsoftware.com/privacy/lista-do-churras/`

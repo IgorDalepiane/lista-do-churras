@@ -1,5 +1,4 @@
 import type { StepId } from '../domain/wizard';
-import { ADS, ADS_FIXED } from '../privacy/ads';
 import { STORAGE } from '../privacy/storage';
 
 export const STEP_NAME: Record<StepId, string> = {
@@ -140,36 +139,31 @@ export const adsCopy = {
   defaultPrice: 'R$ 9,90',
 };
 
-const bullets = (lines: readonly string[]) => lines.map((l) => `• ${l}`).join('\n');
+const listed = (items: readonly string[]) => `${items.slice(0, -1).join(', ')} e ${items[items.length - 1]}`;
 
+/** The same text as `privacy.pt` in the website's `src/apps/lista-do-churras.json`. Change both. */
 export const privacy = {
   title: 'Privacidade',
-  intro:
-    'Lista do Churras calcula a compra do churrasco e guarda a lista no seu aparelho. Não tem conta.',
   sections: [
     {
-      heading: 'O que fica no aparelho',
-      body: `O app guarda só isto no aparelho, e nada disso é enviado para a gente:\n${bullets(Object.values(STORAGE))}\nO app funciona sem internet depois de instalado, salvo anúncios, compra na loja e uma checagem de atualização do código quando o aparelho está online.`,
-    },
-    {
-      heading: 'Atualizações do app',
-      body: 'Se o aparelho estiver online, o app pode perguntar à Expo se existe uma correção de código para baixar, sem passar pela loja. Esse pedido não leva a lista. Sem internet o cálculo usa o que já está no aparelho.',
+      heading: 'No seu celular',
+      body: `O app salva ${listed(Object.values(STORAGE))}. O Android pode incluir esses dados no backup da sua conta Google. Ao desinstalar o app, você apaga esses dados do celular.`,
     },
     {
       heading: 'Anúncios',
-      body: `Na versão grátis, o Google AdMob pode mostrar:\n${bullets(Object.values(ADS))}\n${ADS_FIXED.join(' ')} O Google pode tratar dados do anúncio conforme a política dele. O formulário de consentimento ou o pedido do sistema aparece quando a lei ou o sistema pede.`,
+      body: 'Os anúncios são do Google AdMob. O Google recebe o ID de publicidade do Android e outros identificadores do aparelho, seu endereço de internet, que indica sua região, seus toques no app e nos anúncios e dados de desempenho, como erros. Ele usa esses dados para mostrar anúncios, medir resultados e evitar fraudes, conforme a própria política de privacidade. Você pode apagar o ID de publicidade nas configurações de privacidade do Android.',
     },
     {
-      heading: 'Avaliação na loja',
-      body: 'Depois que o app ajudou, por exemplo ao salvar ou compartilhar uma lista, ele pode pedir uma avaliação pela própria Google Play, no máximo três vezes e com meses de intervalo. A Google mostra o pedido e guarda a nota; o app não vê o que você escreveu.',
+      heading: 'Atualizações',
+      body: 'Quando você abre o app, ele procura atualizações na Expo, o serviço que faz a entrega. A Expo recebe um número aleatório desta instalação, a versão do app, seu endereço de internet e um relatório de erro se uma atualização falhar. Usamos esses dados para entregar as atualizações e corrigir as que falham. A conexão é criptografada, e a Expo guarda os dados conforme a própria política de privacidade.',
     },
     {
-      heading: 'Compra na loja',
-      body: 'Lista do Churras sem anúncio é uma compra única na Google Play ou na App Store, ligada à conta dessa loja. Não passa de uma loja para a outra. A loja confirma o pagamento. Neste aparelho o app só guarda um recado local para não mostrar anúncio de novo. Se trocar de celular, a compra volta sozinha quando o app abre com a mesma conta da loja. No iPhone também dá para tocar em Restaurar compra. O app não cria conta.',
+      heading: 'Compras',
+      body: 'O Google Play recebe o pagamento conforme a própria política de privacidade e informa ao app que a compra foi feita.',
     },
     {
-      heading: 'O que a gente não faz',
-      body: 'Não criamos conta. Não enviamos suas respostas nem suas listas.',
+      heading: 'Contato',
+      body: 'Para dúvidas sobre privacidade, escreva para contact@fellsoftware.com.',
     },
   ],
 };

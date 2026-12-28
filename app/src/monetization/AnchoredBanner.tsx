@@ -1,14 +1,11 @@
 import { useEffect, useReducer } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { BannerAd, BannerAdSize, TestIds } from 'react-native-google-mobile-ads';
-import type { AdFormat } from '../privacy/ads';
 import { C } from '../ui/theme';
 import { INITIAL_BANNER, reduceBanner } from './bannerPolicy';
 import { ensureConsent } from './consent';
 import { useMonetization } from './MonetizationProvider';
 import { ADMOB_BANNER_UNIT_ID, ADS_USE_TEST_UNITS } from './runtime';
-
-export const FORMAT: AdFormat = 'banner_rodape';
 
 const LOAD_MS = 8000;
 const RETRY_MS = 30_000;
